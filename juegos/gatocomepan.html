@@ -1,0 +1,633 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101318"></head><body><title>Gato come pan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+/* Tema: oscuro por defecto, claro con el botón de arriba. Layout: una columna para celular. Pestañas arriba (Jugar / Registro), barra de acciones fija abajo en tu turno. */
+:root{
+  --bg:#101318; --surface:#1a1e26; --surface2:#262c37; --fg:#eef1f5; --muted:#9aa5b4; --line:#333b48;
+  --ink:#eef1f5; --inkfg:#101318; --warn:#fb923c; --ok:#4ade80; --bad:#f87171;
+  --specline:#ffffff66; --shadow:none;
+  --font-ui:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-card:'Barlow Semi Condensed','Barlow',system-ui,sans-serif;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#eceff3; --surface:#ffffff; --surface2:#e1e5ec; --fg:#14181f; --muted:#59636f; --line:#cbd2dc;
+  --ink:#14181f; --inkfg:#ffffff; --warn:#c2410c; --ok:#15803d; --bad:#b91c1c;
+  --specline:#0b0d10; --shadow:0 1px 0 rgba(0,0,0,.08); color-scheme:light}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:16px;line-height:1.4;
+  padding-block:0 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-tap-highlight-color:transparent}
+body.hasbar{padding-bottom:190px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding-top:14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .small{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;gap:6px;padding:8px 0;margin:0 auto;max-width:640px;border-bottom:1px solid var(--line)}
+.tab{flex:1;min-height:44px;border:0;background:transparent;border-radius:10px;font-weight:600;color:var(--muted)}
+.tab.on{background:var(--ink);color:var(--inkfg)}
+.tab.back{flex:0 0 auto;padding:0 12px;border:1.5px solid var(--line)}
+.net{background:var(--warn);color:#fff;text-align:center;font-weight:600;padding:8px;border-radius:10px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;font-weight:700}
+.btn.primary{background:var(--ink);color:var(--inkfg)}
+.btn.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn.big{min-height:60px;font-size:19px;width:100%}
+.btn.ghost{border-color:var(--line);font-weight:600;color:var(--muted)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:9px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+input[type=text],input[type=number],select,textarea{min-height:46px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;width:100%}
+input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-weight:700;font-size:22px}
+textarea{min-height:76px;resize:vertical}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:22px;font-weight:700;line-height:1}
+.stepper output{min-width:34px;text-align:center;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.switch{display:flex;align-items:center;gap:12px;min-height:46px}
+.switch input{width:24px;height:24px;accent-color:var(--ink)}
+details summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+
+.card,.chip{font-family:var(--font-card);font-weight:700;text-transform:uppercase;background:var(--cb);color:var(--cf);border:2px solid transparent;position:relative;text-align:center;line-height:1.05}
+.card.sp,.chip.sp{border-color:var(--specline)}
+.card{min-height:64px;border-radius:10px;padding:8px 6px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%}
+.card.off{opacity:.55}
+.chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:9px;padding:9px 12px;min-height:44px;font-size:18px}
+.chip.xs{padding:5px 8px;min-height:0;font-size:14px;border-radius:7px}
+.chip.dim{opacity:.45}
+.sp i{font-style:normal;font-family:var(--font-ui);font-size:9px;font-weight:700;letter-spacing:.14em;opacity:.8}
+.chip.sel{outline:3px solid var(--ink);outline-offset:2px;transform:translateY(-2px)}
+.ord{position:absolute;top:-9px;right:-9px;background:var(--ink);color:var(--inkfg);width:22px;height:22px;border-radius:50%;font-family:var(--font-ui);font-size:12px;display:flex;align-items:center;justify-content:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}
+.slot{min-height:64px;border:2px dashed var(--line);border-radius:10px}
+.hand{display:flex;flex-wrap:wrap;gap:12px 9px;padding-top:6px}
+.phrase{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.phrase .chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.phrase.bad{opacity:.55}.phrase.bad .chips{text-decoration:line-through}
+
+.step{display:flex;gap:10px;align-items:flex-start}
+.badge{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--surface2)}
+.badge.warn{background:var(--warn);color:#fff}
+.badge.ok{background:var(--ok);color:#fff}
+.banner{background:var(--warn);color:#fff;border-radius:12px;padding:12px 14px;font-weight:600}
+.banner.you{background:var(--ink);color:var(--inkfg)}
+.plist{display:flex;flex-wrap:wrap;gap:6px}
+.pl{display:flex;flex-direction:column;gap:1px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;min-width:84px;background:var(--surface)}
+.pl.cur{border-color:var(--ink);background:var(--surface2)}
+.pl.off{opacity:.5}
+.pl b{font-variant-numeric:tabular-nums}
+.pl small{color:var(--muted)}
+.score{display:flex;flex-direction:column;gap:8px}
+.score .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.score .bar{grid-column:1/-1;height:6px;border-radius:4px;background:var(--surface2);overflow:hidden}
+.score .bar span{display:block;height:100%;background:var(--ink)}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+.roomcode{font-size:44px;font-weight:700;letter-spacing:.18em;font-family:var(--font-card);text-align:center}
+.asbar{display:flex;gap:6px;flex-wrap:wrap}
+.asbar button{min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);font-weight:600}
+.asbar button.on{background:var(--ink);color:var(--inkfg);border-color:var(--ink)}
+
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);
+  padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+#bar .in{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+#bar .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bar .r2 .btn{padding:0 8px}
+
+.deckrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.deckrow .t{flex:1;min-width:0;font-family:var(--font-card);font-weight:700;text-transform:uppercase;overflow-wrap:anywhere}
+.deckrow .stepper button{width:38px;height:38px;font-size:20px}
+.dot{width:14px;height:14px;border-radius:4px;background:var(--cb);flex:none;border:1px solid var(--specline)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat div{background:var(--bg);border-radius:10px;padding:10px}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--inkfg);padding:10px 16px;border-radius:99px;font-weight:600;z-index:40;max-width:90%;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:var(--surface);border-radius:14px;padding:16px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px}
+.modal textarea{min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lead{font-size:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<nav class="tabs" aria-label="Secciones">
+  <button class="tab back" id="homebtn" data-act="home" hidden>← Menú</button>
+  <button class="tab" data-act="tab" data-tab="play">Jugar</button>
+  <button class="tab" data-act="tab" data-tab="log">Registro</button>
+  <button class="tab back" id="themebtn" data-act="theme" aria-label="Cambiar entre modo oscuro y claro"></button>
+</nav>
+<main id="app"></main>
+<div id="bar" hidden></div>
+<div id="overlay"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* ============================================================
+   MAZO — fuente: Mazo_normal_prototipo_GDD_0.9.xlsx (hoja Inventario)
+   c=categoría, s=subgrupo, t=texto, n=copias, m=módulo
+   ============================================================ */
+const DECK = [{"c": "Sustantivos", "s": "Personas y profesiones", "t": "HOMBRE/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "MUJER/MUJERES", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "CHICO/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "CHICA/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "AMIGO/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "AMIGA/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "PERSONA/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "MÉDICO/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "MÉDICA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "PROFESOR/PROFESORES", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "PROFESORA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "POLICÍA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "COCINERO/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Personas y profesiones", "t": "COCINERA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Animales", "t": "PERRO/S", "n": 3, "m": "Base"}, {"c": "Sustantivos", "s": "Animales", "t": "GATO/S", "n": 3, "m": "Base"}, {"c": "Sustantivos", "s": "Animales", "t": "CABALLO/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Animales", "t": "VACA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Animales", "t": "PÁJARO/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Animales", "t": "CONEJO/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Animales", "t": "LEÓN/LEONES", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Animales", "t": "PEZ/PECES", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Objetos", "t": "TELÉFONO/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Objetos", "t": "AUTO/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Objetos", "t": "MESA/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Objetos", "t": "SILLA/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Objetos", "t": "PUERTA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Objetos", "t": "VENTANA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Objetos", "t": "COMPUTADORA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Objetos", "t": "LIBRO/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Objetos", "t": "RELOJ/RELOJES", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Objetos", "t": "LLAVE/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Alimentos", "t": "PIZZA/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Alimentos", "t": "PAN/PANES", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Alimentos", "t": "MANZANA/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Alimentos", "t": "HAMBURGUESA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Alimentos", "t": "PASTA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Alimentos", "t": "CHOCOLATE/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Alimentos", "t": "HELADO/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Alimentos", "t": "QUESO/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Lugares", "t": "CASA/S", "n": 3, "m": "Base"}, {"c": "Sustantivos", "s": "Lugares", "t": "ESCUELA/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Lugares", "t": "HOSPITAL/HOSPITALES", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Lugares", "t": "PLAZA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Lugares", "t": "RESTAURANTE/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Lugares", "t": "CIUDAD/CIUDADES", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Lugares", "t": "PARQUE/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Lugares", "t": "PLAYA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Naturaleza", "t": "ÁRBOL/ÁRBOLES", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Naturaleza", "t": "FLOR/FLORES", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Naturaleza", "t": "RÍO/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Naturaleza", "t": "MAR/MARES", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Abstractos", "t": "AMOR/AMORES", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Abstractos", "t": "MIEDO/S", "n": 2, "m": "Base"}, {"c": "Sustantivos", "s": "Abstractos", "t": "ALEGRÍA/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Abstractos", "t": "SUERTE/S", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Abstractos", "t": "LIBERTAD/LIBERTADES", "n": 1, "m": "Base"}, {"c": "Sustantivos", "s": "Abstractos", "t": "PROBLEMA/S", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: ser y estar", "t": "ES", "n": 3, "m": "Base"}, {"c": "Verbos", "s": "Presente: ser y estar", "t": "ESTÁ", "n": 2, "m": "Base"}, {"c": "Verbos", "s": "Presente: ser y estar", "t": "SON", "n": 2, "m": "Base"}, {"c": "Verbos", "s": "Presente: ser y estar", "t": "ESTÁN", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: ser y estar", "t": "ESTOY", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: ser y estar", "t": "ESTÁS", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: ser y estar", "t": "ESTAMOS", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: ser y estar", "t": "SOY", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: ser y estar", "t": "SOS", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: ser y estar", "t": "SOMOS", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: tener, haber y querer", "t": "HAY", "n": 2, "m": "Base"}, {"c": "Verbos", "s": "Presente: tener, haber y querer", "t": "TIENE", "n": 2, "m": "Base"}, {"c": "Verbos", "s": "Presente: tener, haber y querer", "t": "TIENEN", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: tener, haber y querer", "t": "TENGO", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: tener, haber y querer", "t": "TENÉS", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: tener, haber y querer", "t": "TENEMOS", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: tener, haber y querer", "t": "QUIERE", "n": 2, "m": "Base"}, {"c": "Verbos", "s": "Presente: tener, haber y querer", "t": "QUIEREN", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: tener, haber y querer", "t": "QUIERO", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: tener, haber y querer", "t": "QUERÉS", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: poder y hacer", "t": "PUEDE", "n": 2, "m": "Base"}, {"c": "Verbos", "s": "Presente: poder y hacer", "t": "PUEDEN", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: poder y hacer", "t": "PUEDO", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: poder y hacer", "t": "PODÉS", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: poder y hacer", "t": "HACE", "n": 2, "m": "Base"}, {"c": "Verbos", "s": "Presente: poder y hacer", "t": "HACEN", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: acciones", "t": "COME", "n": 2, "m": "Base"}, {"c": "Verbos", "s": "Presente: acciones", "t": "COMEN", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: acciones", "t": "GUSTA", "n": 2, "m": "Base"}, {"c": "Verbos", "s": "Presente: acciones", "t": "GUSTAN", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: acciones", "t": "VA", "n": 2, "m": "Base"}, {"c": "Verbos", "s": "Presente: acciones", "t": "VAN", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: acciones", "t": "VIVE", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: acciones", "t": "VIVEN", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: acciones", "t": "DICE", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Presente: acciones", "t": "DICEN", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Pasado", "t": "FUE", "n": 1, "m": "Base"}, {"c": "Verbos", "s": "Pasado", "t": "COMIÓ", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "GRANDE/S", "n": 2, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "PEQUEÑO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "PEQUEÑA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "ALTO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "ALTA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "BAJO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "BAJA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "LINDO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "LINDA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "FEO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "FEA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "ROJO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "ROJA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "NEGRO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "NEGRA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "BLANCO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Descriptivos", "t": "BLANCA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Personalidad y valoración", "t": "INTELIGENTE/S", "n": 2, "m": "Base"}, {"c": "Adjetivos", "s": "Personalidad y valoración", "t": "TONTO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Personalidad y valoración", "t": "TONTA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Personalidad y valoración", "t": "AMABLE/S", "n": 2, "m": "Base"}, {"c": "Adjetivos", "s": "Personalidad y valoración", "t": "EGOÍSTA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Personalidad y valoración", "t": "BUENO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Personalidad y valoración", "t": "BUENA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Personalidad y valoración", "t": "MALO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Personalidad y valoración", "t": "MALA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "FELIZ/FELICES", "n": 2, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "TRISTE/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "ENOJADO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "ENOJADA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "CANSADO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "CANSADA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "RÁPIDO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "RÁPIDA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "LENTO/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "LENTA/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "DULCE/S", "n": 1, "m": "Base"}, {"c": "Adjetivos", "s": "Estados y emociones", "t": "FUERTE/S", "n": 1, "m": "Base"}, {"c": "Artículos", "s": "Determinados e indeterminados", "t": "EL", "n": 5, "m": "Base"}, {"c": "Artículos", "s": "Determinados e indeterminados", "t": "LA", "n": 5, "m": "Base"}, {"c": "Artículos", "s": "Determinados e indeterminados", "t": "LOS", "n": 3, "m": "Base"}, {"c": "Artículos", "s": "Determinados e indeterminados", "t": "LAS", "n": 3, "m": "Base"}, {"c": "Artículos", "s": "Determinados e indeterminados", "t": "UN", "n": 3, "m": "Base"}, {"c": "Artículos", "s": "Determinados e indeterminados", "t": "UNA", "n": 3, "m": "Base"}, {"c": "Artículos", "s": "Determinados e indeterminados", "t": "UNOS", "n": 1, "m": "Base"}, {"c": "Artículos", "s": "Determinados e indeterminados", "t": "UNAS", "n": 1, "m": "Base"}, {"c": "Pronombres", "s": "Personales", "t": "YO", "n": 2, "m": "Base"}, {"c": "Pronombres", "s": "Personales", "t": "VOS", "n": 2, "m": "Base"}, {"c": "Pronombres", "s": "Personales", "t": "ÉL", "n": 1, "m": "Base"}, {"c": "Pronombres", "s": "Personales", "t": "ELLA", "n": 1, "m": "Base"}, {"c": "Pronombres", "s": "Personales", "t": "NOSOTROS", "n": 1, "m": "Base"}, {"c": "Pronombres", "s": "Personales", "t": "ELLOS", "n": 1, "m": "Base"}, {"c": "Pronombres", "s": "Personales", "t": "USTEDES", "n": 2, "m": "Base"}, {"c": "Pronombres", "s": "Átonos", "t": "ME", "n": 2, "m": "Base"}, {"c": "Pronombres", "s": "Átonos", "t": "TE", "n": 2, "m": "Base"}, {"c": "Pronombres", "s": "Átonos", "t": "SE", "n": 3, "m": "Base"}, {"c": "Pronombres", "s": "Átonos", "t": "LO", "n": 1, "m": "Base"}, {"c": "Pronombres", "s": "Átonos", "t": "LA", "n": 1, "m": "Base"}, {"c": "Pronombres", "s": "Átonos", "t": "LE", "n": 1, "m": "Base"}, {"c": "Pronombres", "s": "Átonos", "t": "NOS", "n": 1, "m": "Base"}, {"c": "Pronombres", "s": "Átonos", "t": "LOS", "n": 1, "m": "Base"}, {"c": "Pronombres", "s": "Átonos", "t": "LAS", "n": 1, "m": "Base"}, {"c": "Preposiciones", "s": "Principales", "t": "DE", "n": 5, "m": "Base"}, {"c": "Preposiciones", "s": "Principales", "t": "EN", "n": 4, "m": "Base"}, {"c": "Preposiciones", "s": "Principales", "t": "A", "n": 3, "m": "Base"}, {"c": "Preposiciones", "s": "Principales", "t": "CON", "n": 3, "m": "Base"}, {"c": "Preposiciones", "s": "Principales", "t": "POR", "n": 3, "m": "Base"}, {"c": "Preposiciones", "s": "Principales", "t": "PARA", "n": 3, "m": "Base"}, {"c": "Preposiciones", "s": "Principales", "t": "SOBRE", "n": 1, "m": "Base"}, {"c": "Preposiciones", "s": "Principales", "t": "ENTRE", "n": 1, "m": "Base"}, {"c": "Preposiciones", "s": "Principales", "t": "SIN", "n": 1, "m": "Base"}, {"c": "Conectores", "s": "Unión, contraste y relación", "t": "Y", "n": 5, "m": "Base"}, {"c": "Conectores", "s": "Unión, contraste y relación", "t": "O", "n": 2, "m": "Base"}, {"c": "Conectores", "s": "Unión, contraste y relación", "t": "PERO", "n": 3, "m": "Base"}, {"c": "Conectores", "s": "Unión, contraste y relación", "t": "PORQUE", "n": 2, "m": "Base"}, {"c": "Conectores", "s": "Unión, contraste y relación", "t": "SI", "n": 2, "m": "Base"}, {"c": "Conectores", "s": "Unión, contraste y relación", "t": "CUANDO", "n": 1, "m": "Base"}, {"c": "Conectores", "s": "Unión, contraste y relación", "t": "AUNQUE", "n": 1, "m": "Base"}, {"c": "Conectores", "s": "Unión, contraste y relación", "t": "ENTONCES", "n": 2, "m": "Base"}, {"c": "Adverbios", "s": "Tiempo, lugar, modo y frecuencia", "t": "HOY", "n": 2, "m": "Experimental"}, {"c": "Adverbios", "s": "Tiempo, lugar, modo y frecuencia", "t": "AYER", "n": 1, "m": "Experimental"}, {"c": "Adverbios", "s": "Tiempo, lugar, modo y frecuencia", "t": "MAÑANA", "n": 1, "m": "Experimental"}, {"c": "Adverbios", "s": "Tiempo, lugar, modo y frecuencia", "t": "ACÁ", "n": 1, "m": "Experimental"}, {"c": "Adverbios", "s": "Tiempo, lugar, modo y frecuencia", "t": "AHÍ", "n": 1, "m": "Experimental"}, {"c": "Adverbios", "s": "Tiempo, lugar, modo y frecuencia", "t": "ALLÁ", "n": 1, "m": "Experimental"}, {"c": "Adverbios", "s": "Tiempo, lugar, modo y frecuencia", "t": "MUY", "n": 2, "m": "Experimental"}, {"c": "Adverbios", "s": "Tiempo, lugar, modo y frecuencia", "t": "TAMBIÉN", "n": 1, "m": "Experimental"}, {"c": "Adverbios", "s": "Tiempo, lugar, modo y frecuencia", "t": "NUNCA", "n": 1, "m": "Experimental"}, {"c": "Adverbios", "s": "Tiempo, lugar, modo y frecuencia", "t": "SIEMPRE", "n": 1, "m": "Experimental"}, {"c": "Especiales", "s": "Expresiones completas", "t": "MI ABUELA", "n": 1, "m": "Base"}, {"c": "Especiales", "s": "Expresiones completas", "t": "EN EL BAÑO", "n": 1, "m": "Base"}, {"c": "Especiales", "s": "Expresiones completas", "t": "EN LA ESCUELA", "n": 1, "m": "Base"}, {"c": "Especiales", "s": "Expresiones completas", "t": "EN EL PARQUE", "n": 1, "m": "Base"}, {"c": "Especiales", "s": "Expresiones completas", "t": "CON MI AMIGO", "n": 1, "m": "Base"}, {"c": "Especiales", "s": "Expresiones completas", "t": "DURANTE LA NOCHE", "n": 1, "m": "Base"}, {"c": "Especiales", "s": "Expresiones completas", "t": "POR LA MAÑANA", "n": 1, "m": "Base"}, {"c": "Especiales", "s": "Expresiones completas", "t": "DE REPENTE", "n": 1, "m": "Base"}, {"c": "Especiales", "s": "Expresiones completas", "t": "CERCA DE CASA", "n": 1, "m": "Base"}, {"c": "Especiales", "s": "Expresiones completas", "t": "DEBAJO DE LA MESA", "n": 1, "m": "Base"}];
+const GAME = "Gato come pan", VERSION = "GDD 1.2";
+DECK.push({c:"Comodín",s:"Comodín",t:"COMODÍN",n:2,m:"Base"});
+DECK.push(...[{"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA CARPITA MAÑANERA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "ROSA, LA MARAVILLOSA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LAS ANÉCDOTAS DE MI VIEJO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "IRSE A VIVIR AL URITORCO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UN HIPPIE CON OSDE"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL TRÁNSITO LENTO"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "AGUANTAR LOS TRAPOS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA FIESTA"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "CREER EN EL HORÓSCOPO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UN URUGUAYO LLAMADO WASHINGTON"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UN PAYASO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL CHI CHI CHI LE LE LE"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "DICIEMBRE DE 2001"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA DIFUNTA CORREA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LO QUE QUEDA DEL RADICALISMO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "MI JEFE"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "MATILDA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "IR A PILATES"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA FIESTA DE LA ESPUMA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "TU SITUACIÓN LABORAL"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA SUBTRENMETROCLETA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UN MAL FLASH"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL PIBE DE MI POBRE ANGELITO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UN DISFRAZ DE EMPANADA"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "ERUCTAR EL ABECEDARIO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL OLOR A BEBÉ"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "MI HERMANO"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "ANONYMOUS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "GUANTÁNAMO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "NO TENER CÓDIGOS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA PUBERTAD"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "ALF"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA CÁMARA DE DIPUTADOS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "RECUERDOS REPRIMIDOS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA CUMBIA VILLERA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL CARNAVAL CARIOCA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL PIBE DE SISTEMAS"}, {"c": "Especiales", "m": "Humor", "n": 1, "s": "Humor · instrucción", "t": "EL JUGADOR DE TU IZQUIERDA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UN METRODELEGADO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA NAVAJA DE MACGYVER"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL GAUCHITO GIL"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LOS BARONES DEL CONURBANO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA SIESTA SANTIAGUEÑA"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "DAR EL VUELTO CON CARAMELOS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LAS BICISENDAS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL AMOR"}, {"c": "Especiales", "m": "Humor", "n": 1, "s": "Humor · instrucción", "t": "EL JUGADOR DE TU DERECHA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA CURA CONTRA EL CÁNCER"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL ESPIRAL PARA LOS MOSQUITOS"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "SALIR DE JODA LOS MARTES"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UNA MILANESA DE SOJA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UN FALCON VERDE"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL CALENTAMIENTO GLOBAL"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA GILADA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA DEEP WEB"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL FANTASMA DE LA B"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LAS INVASIONES BÁRBARAS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "BROWNIES CON GUSTO A PASTO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "MALOS MODALES"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LARRY, CURLY Y MOE"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LABURAR LOS FINDES"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UN DETECTOR DE SARCASMO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA DEL MONO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UNA FOTO MÍA DE HACE 5 AÑOS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA FLORA INTESTINAL"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "VIAJAR EN LA LÍNEA SARMIENTO"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "OPINAR SIN SABER"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "¡ESSSSTA!"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA BARBA CANDADO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UNA WACHA PIOLA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "RAMBO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL POLIAMOR"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA CÁRCEL DE DEVOTO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA 12"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "MAIAMEEEEE"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL OLOR A BILLETE VIEJO"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL CULTO AL CROSSFIT"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "PONER LA OTRA MEJILLA"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "SER MUFA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "UN ALTO GUISO"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "CHUCK NORRIS"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "FRODO, SAM Y LOS OTROS DOS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA PINCITA DE LA DEPILADORA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LOS PAÑALES PARA ADULTOS"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "EL ANTIDÓPING"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA LECHE CORTADA"}, {"c": "Humor", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "LA SELECCIÓN RUSA DE VOLLEY"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "QUEDARSE PELADO"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "HACER MOLINETE"}, {"c": "Acciones", "m": "Humor", "n": 1, "s": "Humor · HDP", "t": "CENAR ATÚN DIRECTO DE LA LATA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "PETER CAPUSOTTO"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "LES LUTHIERS"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "CHESPIRITO"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "CANTINFLAS"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "CHARLES CHAPLIN"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "MR. BEAN"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "ALBERTO OLMEDO"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "JORGE PORCEL"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "TATO BORES"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "DADY BRIEVA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "GUILLERMO FRANCELLA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "JIM CARREY"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "ANTONIO GASALLA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "FONTANARROSA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "QUINO"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "MAFALDA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "INODORO PEREYRA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "CONDORITO"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "HOMERO SIMPSON"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "BART SIMPSON"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "GARFIELD"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "BUGS BUNNY"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "PEPE BIONDI"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "LANDRISCINA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "CACHO CASTAÑA"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "VIOLENCIA RIVAS"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "MIKE MYERS"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "ROWAN ATKINSON"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "LOS TRES CHIFLADOS"}, {"c": "Famosos", "m": "Humor", "n": 1, "s": "Famosos graciosos", "t": "EL CHAVO DEL 8"}]);
+
+/* ============================================================ */
+const CATS=['Sustantivos','Verbos','Adjetivos','Artículos','Pronombres','Preposiciones','Conectores','Adverbios','Especiales','Comodín','Humor','Acciones','Famosos'];
+const COL={Sustantivos:['#2f6fdb','#ffffff'],Verbos:['#d63b34','#ffffff'],Adjetivos:['#2e9e5b','#ffffff'],'Artículos':['#f4c430','#1a1a1a'],
+  Pronombres:['#5ccbf0','#08222e'],Preposiciones:['#a3a9b3','#0f1217'],Conectores:['#7a4fc9','#ffffff'],Adverbios:['#f0861f','#1a0f00'],Especiales:['#0b0d10','#ffffff'],'Comodín':['#e0b030','#241a00'],Humor:['#e0457b','#ffffff'],Acciones:['#14a39a','#ffffff'],Famosos:['#8a5a2b','#ffffff']};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let THEME=ls.get('gcp_theme','dark');
+function applyTheme(){document.documentElement.setAttribute('data-theme',THEME);const b=document.getElementById('themebtn');if(b)b.textContent=THEME==='dark'?'☀ Claro':'☾ Oscuro'}
+applyTheme();
+const rid=n=>Array.from({length:n},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmtT=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const catStyle=c=>`--cb:${COL[c][0]};--cf:${COL[c][1]}`;
+const key=d=>d.c+'|'+d.t;
+
+/* ============================================================
+   MOTOR (vive solo en el anfitrión o en modo testeo)
+   ============================================================ */
+const DEFAULTS={hand:7,grid:6,close:10,target:30,specials:true,adverbs:false,deck:'normal',rescue:true,bonus:true,penalty:true,discard:0,dcost:0,ovr:{},added:[]};
+let G=null;
+const newGame=()=>({code:'',settings:JSON.parse(JSON.stringify(DEFAULTS)),phase:'lobby',players:[],nextId:0,scores:{},round:0,startIdx:0,order:[],deck:[],grid:[],hands:{},phr:{},
+  cur:null,closer:null,queue:[],took:false,turns:0,t0:0,taken:[],votes:{},ready:{},note:'',pts:{}});
+const fullDeck=s=>DECK.map(d=>({...d,n:(key(d) in s.ovr)?s.ovr[key(d)]:d.n})).concat(s.added.map(a=>({...a,n:(key(a) in s.ovr)?s.ovr[key(a)]:a.n})));
+const deckOk=(d,s)=>{const k=s.deck||'normal';if(d.m==='Humor')return k!=='normal';if(k==='humor'&&d.c==='Sustantivos')return false;return true};
+const activeDeck=s=>fullDeck(s).filter(d=>d.n>0&&(d.c!=='Especiales'||s.specials)&&(d.m!=='Experimental'||s.adverbs)&&deckOk(d,s));
+const tot=pid=>G.hands[pid].length+G.phr[pid].reduce((a,x)=>a+x.length,0);
+const isHost=pid=>pid===0||NET.mode==='test';
+const gridEmpty=()=>G.grid.every(c=>!c);
+const canEnd=()=>G.took||gridEmpty();
+const RANGE={discard:[0,3],hand:[3,15],grid:[2,12],close:[3,30],target:[5,300]};
+
+function addPlayer(name,tok){
+  const id=G.nextId++;G.players.push({id,name:(name||'Jugador '+(id+1)).slice(0,18),tok,on:true});G.scores[id]=0;return id;
+}
+function startGame(){
+  G.order=G.players.map(p=>p.id);G.round=0;G.startIdx=Math.floor(Math.random()*G.order.length);
+  G.order.forEach(i=>G.scores[i]=0);newRound();
+}
+function newRound(){
+  const s=G.settings;G.round++;
+  let id=0;const deck=[];activeDeck(s).forEach(d=>{for(let k=0;k<d.n;k++)deck.push({id:id++,t:d.t,c:d.c})});
+  G.deck=shuffle(deck);G.hands={};G.phr={};
+  G.order.forEach(i=>{G.hands[i]=[];G.phr[i]=[]});
+  for(let k=0;k<s.hand;k++)G.order.forEach(i=>{const c=G.deck.pop();if(c)G.hands[i].push(c)});
+  G.grid=[];for(let k=0;k<s.grid;k++)G.grid.push(G.deck.pop()||null);
+  G.cur=G.order[(G.startIdx+G.round-1)%G.order.length];
+  G.closer=null;G.queue=[];G.took=false;G.turns=0;G.t0=Date.now();G.taken=[];G.votes={};G.ready={};G.note='';G.pts={};G.discUsed=0;G.dn={};G.resc={};G.discarded=[];G.phase='play';
+}
+function advance(){
+  G.turns++;G.took=false;G.discUsed=0;
+  if(G.closer!==null){
+    if(!G.queue.length){G.phase='reveal';G.votes={};G.ready={};return}
+    G.cur=G.queue.shift();
+  }else G.cur=G.order[(G.order.indexOf(G.cur)+1)%G.order.length];
+}
+function phraseBad(owner,j){const v=G.votes[owner+':'+j];const bad=v?Object.keys(v).length:0;return bad*2>(G.order.length-1)}
+function rescue(pid){const s=G.settings;if(s.rescue&&!G.hands[pid].length){let n=0;for(let k=0;k<2;k++){const c=G.deck.pop();if(c){G.hands[pid].push(c);n++}}if(n)G.resc[pid]=(G.resc[pid]||0)+n}}
+function parts(){const o={};G.order.forEach(i=>{let base=0,bon=0;G.phr[i].forEach((f,j)=>{if(!phraseBad(i,j)){base+=f.length;if(G.settings.bonus&&f.length>=4)bon+=f.length-3}});const pen=G.settings.penalty?Math.min(3,G.hands[i].length):0,dc=(G.dn[i]||0)*(G.settings.dcost||0);o[i]={base,bon,pen,dc,net:base+bon-pen-dc}});return o}
+function roundPts(){const P=parts(),o={};G.order.forEach(i=>o[i]=P[i].net);return o}
+function roundPtsOld(){const o={};G.order.forEach(i=>o[i]=G.phr[i].reduce((a,f,j)=>a+(phraseBad(i,j)?0:f.length),0));return o}
+function checkReady(){
+  if(G.phase!=='reveal')return;
+  const act=G.players.filter(p=>G.order.includes(p.id)&&p.on);
+  if(act.length&&act.every(p=>G.ready[p.id]))confirmRound();
+}
+function confirmRound(){
+  const P=parts(),pts=roundPts(),O=G.order,name=i=>G.players.find(p=>p.id===i).name,s=G.settings;
+  const entry={ts:Date.now(),round:G.round,players:O.length,names:O.map(name),hand:s.hand,grid:s.grid,close:s.close,specials:s.specials,adverbs:s.adverbs,
+    secs:(Date.now()-G.t0)/1000,turns:G.turns,closedBy:G.closer===null?null:name(G.closer),
+    phrases:O.map(i=>G.phr[i].length),invalid:O.map(i=>G.phr[i].filter((f,j)=>phraseBad(i,j)).length),
+    used:O.map(i=>G.phr[i].reduce((a,x)=>a+x.length,0)),pts:O.map(i=>pts[i]),
+    unused:O.flatMap(i=>G.hands[i].map(c=>c.t)),taken:G.taken,note:(G.note||'').trim(),deck:s.deck||'normal',rescue:!!s.rescue,bonusOn:!!s.bonus,penOn:!!s.penalty,discard:s.discard||0,dcost:s.dcost||0,bon:O.map(i=>P[i].bon),pen:O.map(i=>P[i].pen),disc:O.map(i=>G.dn[i]||0),resc:O.map(i=>G.resc[i]||0),discarded:(G.discarded||[]).slice()};
+  const lg=ls.get('gcp_log',[]);lg.push(entry);ls.set('gcp_log',lg);
+  O.forEach(i=>G.scores[i]=Math.max(0,G.scores[i]+pts[i]));G.pts=pts;
+  if(Math.max(...O.map(i=>G.scores[i]))>=s.target)G.phase='end';else newRound();
+}
+/* devuelve texto de error o null */
+function apply(pid,a){
+  const s=G.settings,A=a.a;
+  if(['cfg','copies','addcard','resetdeck','start','again'].includes(A)&&!isHost(pid))return 'Eso lo decide el anfitrión';
+  switch(A){
+    case 'cfg':{if(G.phase!=='lobby')return 'La partida ya empezó';
+      if(a.k in RANGE){s[a.k]=Math.min(RANGE[a.k][1],Math.max(RANGE[a.k][0],+a.v||RANGE[a.k][0]))}
+      else if(['specials','adverbs','rescue','bonus','penalty'].includes(a.k))s[a.k]=!!a.v;else if(a.k==='dcost')s.dcost=a.v?1:0;else if(a.k==='deck'&&['normal','mixto','humor'].includes(a.v))s.deck=a.v;return null}
+    case 'copies':{if(G.phase!=='lobby')return 'La partida ya empezó';const cur=fullDeck(s).find(x=>key(x)===a.k);if(!cur)return 'No existe esa tarjeta';
+      s.ovr[a.k]=Math.max(0,Math.min(20,cur.n+(+a.d)));return null}
+    case 'addcard':{if(G.phase!=='lobby')return 'La partida ya empezó';const t=String(a.t||'').trim().toUpperCase().slice(0,30);if(!t||!CATS.includes(a.c))return 'Escribí el texto de la tarjeta';
+      if(fullDeck(s).some(x=>key(x)===a.c+'|'+t))return 'Esa tarjeta ya existe';s.added.push({c:a.c,s:'Agregada',t,n:1,m:a.c==='Adverbios'?'Experimental':'Base'});return null}
+    case 'resetdeck':if(G.phase!=='lobby')return 'La partida ya empezó';s.ovr={};s.added=[];return null;
+    case 'start':if(G.phase!=='lobby')return null;if(G.players.length<2)return 'Hacen falta al menos 2 jugadores';startGame();return null;
+    case 'again':if(G.phase!=='end')return null;G.phase='lobby';G.round=0;return null;
+    case 'pick':{if(G.phase!=='play'||pid!==G.cur)return 'No es tu turno';if(G.took)return 'Ya tomaste tu tarjeta de este turno';
+      const i=G.grid.findIndex(c=>c&&c.id===a.id);if(i<0)return 'Esa tarjeta ya no está';
+      const c=G.grid[i];G.hands[pid].push(c);G.taken.push(c.t);G.grid[i]=G.deck.pop()||null;G.took=true;return null}
+    case 'form':{if(G.phase!=='play'||pid!==G.cur)return 'No es tu turno';
+      const ids=a.ids;if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)return 'Elegí tarjetas de tu mano';
+      const cards=ids.map(id=>G.hands[pid].find(c=>c.id===id));if(cards.some(c=>!c))return 'Esa tarjeta no está en tu mano';
+      const ws=cards.filter(c=>c.c==='Comodín');if(ws.length>1)return 'Solo 1 comodín por frase';if(ws.length){const w=String(a.wild||'').trim().toUpperCase().slice(0,30);if(!w)return 'Escribí qué palabra o expresión es el comodín';ws[0].t=w}
+      G.hands[pid]=G.hands[pid].filter(c=>!ids.includes(c.id));G.phr[pid].push(cards);return null}
+    case 'discard':{if(G.phase!=='play'||pid!==G.cur)return 'No es tu turno';if(!(s.discard>0))return 'El descarte está apagado';if(G.discUsed>=s.discard)return 'Ya usaste tus descartes de este turno';const i=G.hands[pid].findIndex(c=>c.id===a.id);if(i<0)return 'Esa tarjeta no está en tu mano';if(!G.deck.length)return 'El mazo está vacío';const c=G.hands[pid].splice(i,1)[0];if(c.c==='Comodín')c.t='COMODÍN';G.hands[pid].push(G.deck.pop());G.deck.unshift(c);G.discUsed++;G.dn[pid]=(G.dn[pid]||0)+1;G.discarded.push(c.t);return null}
+    case 'dissolve':{if(G.phase!=='play'||pid!==G.cur)return 'No es tu turno';const f=G.phr[pid][a.i];if(!f)return null;f.forEach(c=>{if(c.c==='Comodín')c.t='COMODÍN'});G.hands[pid].push(...f);G.phr[pid].splice(a.i,1);return null}
+    case 'end':{if(G.phase!=='play'||pid!==G.cur)return 'No es tu turno';if(!canEnd())return 'Tomá una tarjeta antes de terminar';rescue(pid);advance();return null}
+    case 'close':{if(G.phase!=='play'||pid!==G.cur)return 'No es tu turno';if(!canEnd())return 'Tomá una tarjeta antes de cerrar';
+      if(G.closer!==null)return 'La ronda ya se cerró';if(tot(pid)<G.settings.close)return 'Necesitás '+G.settings.close+' tarjetas para cerrar';
+      G.closer=pid;G.queue=[];const n=G.order.length,k0=G.order.indexOf(pid);for(let k=1;k<n;k++)G.queue.push(G.order[(k0+k)%n]);advance();return null}
+    case 'vote':{if(G.phase!=='reveal')return null;const [ow,j]=String(a.key).split(':').map(Number);
+      if(ow===pid)return 'No podés impugnar tus propias frases';if(!G.phr[ow]||!G.phr[ow][j])return null;
+      const k=ow+':'+j;G.votes[k]=G.votes[k]||{};if(G.votes[k][pid])delete G.votes[k][pid];else G.votes[k][pid]=1;if(!Object.keys(G.votes[k]).length)delete G.votes[k];
+      delete G.ready[pid];return null}
+    case 'ready':if(G.phase!=='reveal')return null;G.ready[pid]=true;checkReady();return null;
+    case 'readyall':if(G.phase!=='reveal'||!isHost(pid))return null;G.players.forEach(p=>G.ready[p.id]=true);checkReady();return null;
+    case 'note':if(!isHost(pid))return null;G.note=String(a.v||'').slice(0,400);return null;
+  }
+  return null;
+}
+function viewFor(pid){
+  const O=G.phase==='lobby'?G.players.map(p=>p.id):G.order;
+  const P=O.map(i=>{const p=G.players.find(x=>x.id===i);return {id:i,name:p.name,on:p.on,score:G.scores[i]||0,cnt:G.phase==='lobby'?0:tot(i),hand:(G.hands[i]||[]).length,phr:(G.phr[i]||[]).length}});
+  const v={phase:G.phase,code:G.code,me:pid,host:pid===0||NET.mode==='test',settings:G.settings,players:P,round:G.round,cur:G.cur,closer:G.closer,took:G.took,
+    deckLeft:G.deck.length,discUsed:G.discUsed||0,turns:G.turns,grid:G.grid,myHand:G.hands[pid]||[],myPhr:G.phr[pid]||[],ready:G.ready,note:G.note,pts:G.pts};
+  if(G.phase==='reveal'){
+    v.reveal=O.map(i=>({id:i,phr:G.phr[i].map((f,j)=>{const vv=G.votes[i+':'+j]||{};return {cards:f,bad:phraseBad(i,j),votes:Object.keys(vv).length,mine:!!vv[pid]}}),unused:G.hands[i]}));
+    v.pts=roundPts();
+  }
+  return v;
+}
+
+/* ============================================================
+   RED: PeerJS (real) o BroadcastChannel (?net=bc, solo para pruebas con dos pestañas)
+   ============================================================ */
+const USE_BC=/[?&]net=bc/.test(location.search);
+const PEERPFX='gatocomepan-';
+function hostTransport(code,h){
+  if(USE_BC){
+    const bc=new BroadcastChannel('gcp-'+code);
+    bc.onmessage=e=>{const d=e.data;if(d.to==='host')h.msg(d.from,d.m)};
+    setTimeout(()=>h.open&&h.open(),0);
+    return {send:(cid,m)=>bc.postMessage({to:cid,m}),close:()=>bc.close()};
+  }
+  if(typeof Peer==='undefined'){h.error('No se pudo cargar PeerJS. Revisá tu conexión.');return {send(){},close(){}}}
+  const conns={};
+  const peer=new Peer(PEERPFX+code.toLowerCase());
+  peer.on('open',()=>h.open&&h.open());
+  peer.on('error',e=>h.error(e.type==='unavailable-id'?'ID_TAKEN':('Error de red: '+e.type)));
+  peer.on('connection',c=>{conns[c.peer]=c;c.on('data',m=>h.msg(c.peer,m));c.on('close',()=>{delete conns[c.peer];h.drop(c.peer)});c.on('error',()=>{});});
+  return {send:(cid,m)=>{const c=conns[cid];if(c&&c.open)c.send(m)},close:()=>peer.destroy()};
+}
+function clientTransport(code,h){
+  if(USE_BC){
+    const cid='c'+rid(6),bc=new BroadcastChannel('gcp-'+code);
+    bc.onmessage=e=>{if(e.data.to===cid)h.msg(e.data.m)};
+    setTimeout(()=>h.open(),0);
+    return {send:m=>bc.postMessage({to:'host',from:cid,m}),close:()=>bc.close()};
+  }
+  if(typeof Peer==='undefined'){h.error('No se pudo cargar PeerJS. Revisá tu conexión.');return {send(){},close(){}}}
+  let conn=null;const peer=new Peer();
+  peer.on('open',()=>{conn=peer.connect(PEERPFX+code.toLowerCase(),{reliable:true});
+    conn.on('open',()=>h.open());conn.on('data',m=>h.msg(m));conn.on('close',()=>h.close());conn.on('error',()=>h.close())});
+  peer.on('error',e=>{if(e.type==='peer-unavailable')h.error('No encontramos esa sala');else h.error('Error de red: '+e.type)});
+  return {send:m=>{if(conn&&conn.open)conn.send(m)},close:()=>peer.destroy()};
+}
+
+const NET={mode:null,t:null,connPid:{},pidConn:{},state:'',retry:null,asPid:0,lastCur:null};
+let V=null; // vista actual
+const UI={tab:'play',sel:[],sort:'cat',arm:null,msg:''};
+
+function saveHost(){if(NET.mode==='host')ls.set('gcp_host',G)}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+function copyText(txt,label){
+  const fallback=()=>{$('#overlay').innerHTML=`<div class="modal"><div class="box"><h3>${esc(label||'Copiá este texto')}</h3><textarea id="cp" readonly>${esc(txt)}</textarea><button class="btn primary" data-act="closemodal">Cerrar</button></div></div>`;const t=$('#cp');t.focus();t.select()};
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Copiado'),fallback)}catch(e){fallback()}
+}
+
+/* ---- anfitrión ---- */
+function genCode(){const L='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join('')}
+function startHost(name,resume){
+  NET.mode='host';
+  if(!resume){G=newGame();G.code=genCode();addPlayer(name,'host')}
+  let tries=0;
+  const open=()=>{NET.t=hostTransport(G.code,{
+    open(){NET.state='';UI.msg='';afterChange()},
+    msg:hostMsg,
+    drop:cid=>{const pid=NET.connPid[cid];delete NET.connPid[cid];if(pid!==undefined){delete NET.pidConn[pid];const p=G.players.find(x=>x.id===pid);if(p)p.on=false;if(G.phase==='lobby'&&p){G.players=G.players.filter(x=>x!==p)}checkReady();afterChange()}},
+    error:m=>{if(m==='ID_TAKEN'&&tries++<8){NET.state='Esperando que se libere la sala…';render();setTimeout(open,2500)}else{UI.msg=m==='ID_TAKEN'?'Ese código de sala sigue ocupado. Creá una sala nueva.':m;NET.state='';render()}}
+  })};
+  open();ls.set('gcp_name',name);afterChange();
+}
+function hostMsg(cid,m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='hello'){
+    let p=G.players.find(x=>x.tok===m.tok&&m.tok!=='host');
+    if(p){p.on=true}
+    else if(G.phase==='lobby'&&G.players.length<5){const id=addPlayer(m.name,m.tok);p=G.players.find(x=>x.id===id)}
+    else{NET.t.send(cid,{t:'err',m:G.phase==='lobby'?'La sala está llena (máximo 5).':'La partida ya empezó.',fatal:true});return}
+    NET.connPid[cid]=p.id;NET.pidConn[p.id]=cid;NET.t.send(cid,{t:'welcome',pid:p.id});afterChange();
+  }else if(m.t==='act'){
+    const pid=NET.connPid[cid];if(pid===undefined)return;
+    const err=apply(pid,m.a);if(err)NET.t.send(cid,{t:'err',m:err});afterChange();
+  }
+}
+function broadcast(){
+  G.players.forEach(p=>{const cid=NET.pidConn[p.id];if(cid&&p.on)NET.t.send(cid,{t:'view',v:viewFor(p.id)})});
+}
+function afterChange(){
+  if(NET.mode==='test'&&G.phase==='play'&&G.cur!==NET.lastCur){NET.asPid=G.cur}
+  if(NET.mode==='test'&&G.phase==='lobby')NET.asPid=0;
+  NET.lastCur=G.cur;
+  if(NET.mode==='host')broadcast();
+  saveHost();
+  V=viewFor(NET.mode==='test'?NET.asPid:0);
+  render();
+}
+
+/* ---- cliente ---- */
+function startClient(code,name){
+  NET.mode='client';const tok=USE_BC?rid(12):(ls.get('gcp_tok',null)||rid(12));if(!USE_BC)ls.set('gcp_tok',tok);
+  ls.set('gcp_client',{code,name});NET.state='Conectando…';V=null;render();
+  const connect=()=>{
+    if(NET.t)try{NET.t.close()}catch(e){}
+    NET.t=clientTransport(code,{
+      open(){NET.t.send({t:'hello',tok,name})},
+      msg(m){
+        if(m.t==='view'){NET.state='';V=m.v;render()}
+        else if(m.t==='err'){if(m.fatal){NET.state='';leave(false);UI.msg=m.m;render()}else toast(m.m)}
+      },
+      close(){NET.state='Se cortó la conexión. Reconectando…';render();clearTimeout(NET.retry);NET.retry=setTimeout(connect,3000)},
+      error(m){NET.state='';if(m==='No encontramos esa sala'||V===null){leave(false);UI.msg=m;render()}else{NET.state=m;render();clearTimeout(NET.retry);NET.retry=setTimeout(connect,3000)}}
+    });
+  };
+  connect();
+}
+function leave(clear=true){
+  clearTimeout(NET.retry);if(NET.t)try{NET.t.close()}catch(e){}
+  NET.t=null;NET.mode=null;NET.state='';V=null;G=null;NET.connPid={};NET.pidConn={};UI.sel=[];
+  if(clear){ls.del('gcp_host');ls.del('gcp_client')}
+}
+function startTest(n){
+  NET.mode='test';G=newGame();G.code='TEST';
+  for(let i=0;i<n;i++)addPlayer('Jugador '+(i+1),'t'+i);
+  NET.asPid=0;NET.lastCur=null;afterChange();
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+}
+
+/* ---- enviar acciones ---- */
+function doAct(a){
+  if(NET.mode==='client'){NET.t.send({t:'act',a});return}
+  const err=apply(NET.mode==='test'?NET.asPid:0,a);if(err)toast(err);afterChange();
+}
+
+/* ============================================================
+   VISTAS
+   ============================================================ */
+const chip=(c,extra='',cls='')=>`<span class="chip ${cls} ${c.c==='Especiales'?'sp':''} ${extra}" style="${catStyle(c.c)}">${esc(c.t)}${c.c==='Especiales'?'<i>ESPECIAL</i>':''}</span>`;
+const stepper=(k,v)=>`<div class="stepper"><button data-act="cfg" data-k="${k}" data-d="-1" aria-label="menos">−</button><output>${v}</output><button data-act="cfg" data-k="${k}" data-d="1" aria-label="más">+</button></div>`;
+const nameOf=i=>{const p=V.players.find(x=>x.id===i);return p?p.name:'?'};
+
+function playersBar(){
+  return `<div class="plist">`+V.players.map(p=>`<div class="pl ${p.id===V.cur&&V.phase==='play'?'cur':''} ${p.on?'':'off'}"><span>${esc(p.name)}${p.id===V.me?' (vos)':''}</span><b>${p.score} pts</b><small>${V.phase==='play'?p.cnt+' tarjetas':(p.on?'conectado':'desconectado')}</small></div>`).join('')+`</div>`;
+}
+function asBar(){
+  if(NET.mode!=='test')return '';
+  return `<div><p class="lbl" style="margin-bottom:6px">Modo testeo: ver como</p><div class="asbar">${V.players.map(p=>`<button data-act="as" data-id="${p.id}" class="${p.id===V.me?'on':''}">${esc(p.name)}</button>`).join('')}</div></div>`;
+}
+
+function viewHome(){
+  const sh=ls.get('gcp_host',null),sc=ls.get('gcp_client',null);
+  return `<div><h1>${GAME}</h1><p class="muted">Juego de cartas para armar frases · ${VERSION}</p></div>
+    ${UI.msg?`<div class="banner">${esc(UI.msg)}</div>`:''}
+    ${sh?`<button class="btn primary big" data-act="resumehost">Retomar mi sala ${esc(sh.code)}</button>`:''}
+    ${sc?`<button class="btn primary big" data-act="resumeclient">Volver a la sala ${esc(sc.code)}</button>`:''}
+    <section class="panel"><h2>Tu nombre</h2>
+      <div class="field"><label for="pname">Nombre</label><input type="text" id="pname" maxlength="18" autocomplete="off" value="${esc(ls.get('gcp_name',''))}"></div></section>
+    <section class="panel"><h2>Jugar con amigos</h2>
+      <button class="btn primary" data-act="create">Crear sala</button>
+      <div class="field"><label for="jcode">Código de la sala</label><input type="text" id="jcode" class="code" maxlength="4" autocomplete="off" inputmode="text"></div>
+      <button class="btn" data-act="join">Unirme</button></section>
+    <section class="panel"><h2>Modo testeo</h2><p class="muted small">Probalo solo en un dispositivo: manejás a todos los jugadores y cambiás de uno a otro.</p>
+      <div class="row between"><span>Jugadores</span><div class="stepper"><button data-act="tn" data-d="-1" aria-label="menos">−</button><output>${UI.tn||2}</output><button data-act="tn" data-d="1" aria-label="más">+</button></div></div>
+      <button class="btn" data-act="test">Empezar modo testeo</button></section>`;
+}
+
+function viewLobby(){
+  const s=V.settings,host=V.host,act=V.players.filter(p=>p.on).length;
+  const sw=(k,t)=>`<label class="switch"><input type="checkbox" id="sw_${k}" data-sw="${k}" ${s[k]?'checked':''} ${host?'':'disabled'}><span>${t}</span></label>`;
+  const cfgRow=(k,t)=>`<div class="field"><label>${t}</label>${host?stepper(k,s[k]):`<b class="num" style="font-size:20px">${s[k]}</b>`}</div>`;
+  const total=activeDeckCount(s);
+  const room=NET.mode==='test'?'':`<section class="panel" style="gap:6px"><p class="muted small" style="text-align:center">Código de sala</p><div class="roomcode">${esc(V.code)}</div>
+    <button class="btn sm ghost" data-act="copycode">Copiar código</button></section>`;
+  return `<div><h1>Sala de espera</h1><p class="muted">${host?'Elegí las reglas y empezá cuando estén todos.':'Esperando que el anfitrión empiece.'}</p></div>
+    ${room}
+    <section class="panel"><h2>Jugadores (${V.players.length}/5)</h2>
+      <div class="plist">${V.players.map(p=>`<div class="pl ${p.on?'':'off'}"><span>${esc(p.name)}${p.id===V.me?' (vos)':''}${p.id===0?' · anfitrión':''}</span><small>${p.on?'conectado':'desconectado'}</small></div>`).join('')}</div></section>
+    <section class="panel"><h2>Reglas</h2>
+      <div class="grid2">${cfgRow('hand','Mano inicial')}${cfgRow('grid','Cuadrícula')}${cfgRow('close','Se puede cerrar desde')}${cfgRow('target','Puntos para ganar')}</div>
+      ${host?`<div class="row">${[30,50,75].map(t=>`<button class="btn sm ${s.target===t?'primary':'ghost'}" data-act="tgt" data-v="${t}">${t} · ${t===30?'rápida':t===50?'normal':'larga'}</button>`).join('')}</div>`:''}
+      <div class="field"><label>Mazo</label><div class="asbar">${[['normal','Normal'],['mixto','Mixto (normal + humor)'],['humor','Humor (HDP)']].map(([k,t])=>`<button class="${(s.deck||'normal')===k?'on':''}" data-act="deckmode" data-v="${k}" ${host?'':'disabled'}>${t}</button>`).join('')}</div></div>
+      ${sw('specials','Incluir tarjetas especiales')}${sw('adverbs','Incluir adverbios (opcional)')}
+      <h2>Mecánicas 1.1 / 1.2 (activables para comparar)</h2>
+      ${sw('rescue','Rescate: mano vacía al terminar el turno → robás 2')}${sw('bonus','Bono por frases largas (4 tarjetas +1, 5 +2, 6 +3…)')}${sw('penalty','Penalización: −1 por sobrante (tope −3 por ronda)')}
+      ${cfgRow('discard','Descarte por turno (0 = apagado, prototipo)')}${sw('dcost','Cada descarte cuesta −1 punto')}
+      <p class="muted small">Mazo de la partida: ${total} tarjetas.</p></section>
+    ${host?deckEditor(s):''}
+    ${host?`<button class="btn primary big" data-act="start" ${act>=2?'':'disabled'}>${act>=2?'Empezar partida':'Faltan jugadores'}</button>`:''}
+    <button class="btn ghost" data-act="leave">${UI.arm==='leave'?'Tocá otra vez para salir':'Salir de la sala'}</button>`;
+}
+function activeDeckCount(s){return activeDeck(s).reduce((a,d)=>a+d.n,0)}
+function deckEditor(s){
+  const all=fullDeck(s),act=activeDeck(s);
+  const groups=CATS.map(c=>{
+    const items=all.filter(d=>d.c===c),n=act.filter(d=>d.c===c).reduce((a,d)=>a+d.n,0);
+    return `<details><summary><span class="dot" style="${catStyle(c)};margin-right:8px"></span>${c} · ${n}</summary>`+items.map(d=>`<div class="deckrow"><span class="t">${esc(d.t)}</span>
+      <div class="stepper"><button data-act="copies" data-k="${esc(key(d))}" data-d="-1" aria-label="menos copias de ${esc(d.t)}">−</button><output>${d.n}</output><button data-act="copies" data-k="${esc(key(d))}" data-d="1" aria-label="más copias de ${esc(d.t)}">+</button></div></div>`).join('')+`</details>`;
+  }).join('');
+  return `<section class="panel"><h2>Mazo (copias por tarjeta)</h2><p class="muted small">Se aplica a toda la sala desde la primera ronda.</p>${groups}
+    <div class="field"><label for="addt">Agregar tarjeta</label><input type="text" id="addt" maxlength="30" autocomplete="off"></div>
+    <div class="field"><label for="addc">Categoría</label><select id="addc">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <button class="btn" data-act="addcard">Agregar al mazo</button>
+    <button class="btn ghost" data-act="copydeck">Copiar mazo como tabla</button>
+    <button class="btn ghost" data-act="resetdeck">${UI.arm==='resetdeck'?'Tocá otra vez para restaurar':'Restaurar mazo original'}</button></section>`;
+}
+
+function sortedHand(h){
+  if(UI.sort==='draw')return h;
+  return [...h].sort((a,b)=>CATS.indexOf(a.c)-CATS.indexOf(b.c)||a.t.localeCompare(b.t,'es'));
+}
+function viewPlay(){
+  const mine=V.cur===V.me,nm=nameOf(V.cur);
+  if(!mine)UI.sel=[];
+  const hand=sortedHand(V.myHand),total=V.myHand.length+V.myPhr.reduce((a,x)=>a+x.length,0);
+  const grid=V.grid.map(c=>c?`<button class="card ${c.c==='Especiales'?'sp':''} ${(!mine||V.took)?'off':''}" style="${catStyle(c.c)}" data-act="pick" data-id="${c.id}">${esc(c.t)}${c.c==='Especiales'?'<i>ESPECIAL</i>':''}</button>`:'<div class="slot"></div>').join('');
+  const gEmpty=V.grid.every(c=>!c);
+  const ph=V.myPhr.map((f,i)=>`<div class="phrase"><div class="chips">${f.map(c=>chip(c,'','xs')).join('')}</div>${mine?`<button class="btn sm ghost" data-act="dissolve" data-i="${i}">Deshacer</button>`:''}</div>`).join('');
+  return `${asBar()}
+    <div class="row between"><div><p class="muted small">Ronda ${V.round} · mazo ${V.deckLeft}</p><h1>${mine?'Tu turno':'Juega '+esc(nm)}</h1></div><span class="badge">${total} tarjetas tuyas</span></div>
+    ${V.closer!==null?`<div class="banner">${esc(nameOf(V.closer))} cerró la ronda. ${mine?'Este es tu último turno.':'Cada rival juega un último turno.'}</div>`:''}
+    ${mine&&!V.took?`<div class="banner you">Tocá una tarjeta de la cuadrícula para tomarla.</div>`:''}
+    ${playersBar()}
+    <section class="panel"><div class="step"><span class="badge ${mine&&!V.took?'warn':''}">${mine?(V.took?'Tomaste tu tarjeta':'Cuadrícula'):'Cuadrícula'}</span></div>
+      <div class="cards">${grid}</div>${gEmpty&&mine&&!V.took?'<p class="muted small">La cuadrícula está vacía. Podés terminar el turno.</p>':''}</section>
+    <section class="panel"><h2>Tus frases (${V.myPhr.length})</h2>
+      ${ph||`<p class="muted small">${mine?'Todavía no armaste frases. Tocá tarjetas de tu mano en orden y después “Formar frase”.':'Todavía no armaste frases.'}</p>`}</section>
+    <section class="panel"><div class="row between"><h2>Tu mano (${V.myHand.length})</h2>
+      <button class="btn sm ghost" data-act="sort">${UI.sort==='cat'?'Orden: tipo':'Orden: llegada'}</button></div>
+      <div class="hand">${hand.map(c=>{const k=UI.sel.indexOf(c.id);return `<button class="chip ${c.c==='Especiales'?'sp':''} ${k>=0?'sel':''}" style="${catStyle(c.c)}" data-act="sel" data-id="${c.id}" ${mine?'':'aria-disabled="true"'}>${esc(c.t)}${c.c==='Especiales'?'<i>ESPECIAL</i>':''}${k>=0?`<b class="ord">${k+1}</b>`:''}</button>`}).join('')||'<span class="muted small">Sin tarjetas en mano.</span>'}</div></section>
+    <button class="btn ghost" data-act="leave">${UI.arm==='leave'?'Tocá otra vez para salir':'Salir de la partida'}</button>`;
+}
+function barHtml(){
+  const can=V.took||V.grid.every(c=>!c),total=V.myHand.length+V.myPhr.reduce((a,x)=>a+x.length,0),canClose=can&&total>=V.settings.close&&V.closer===null;
+  const hasW=UI.sel.some(id=>V.myHand.find(c=>c.id===id&&c.c==='Comodín')),canDisc=UI.sel.length===1&&V.settings.discard>0&&V.discUsed<V.settings.discard,wildIn=hasW?`<div class="field"><label for="wildt">Comodín: ¿qué palabra o expresión es?</label><input type="text" id="wildt" maxlength="30" autocomplete="off"></div>`:'',discBtn=canDisc?`<button class="btn ghost" data-act="discard">Descartar al fondo del mazo y robar (${V.settings.discard-V.discUsed} libres${V.settings.dcost?' · −1 pto':''})</button>`:'';
+  return `<div class="in">
+    ${UI.sel.length?`${wildIn}<div class="r2" style="grid-template-columns:2fr 1fr"><button class="btn primary" data-act="form">Formar frase (${UI.sel.length})</button><button class="btn ghost" data-act="clearsel">Limpiar</button></div>${discBtn}`:''}
+    <div class="r2"><button class="btn primary" data-act="end" ${can?'':'disabled'}>Terminar turno</button>
+    <button class="btn warn" data-act="close" ${canClose?'':'disabled'}>${UI.arm==='close'?'¿Seguro? Tocá otra vez':(V.closer!==null?'Ya se cerró':'Cerrar ronda · '+total+'/'+V.settings.close)}</button></div></div>`;
+}
+
+function viewReveal(){
+  const nready=V.players.filter(p=>p.on&&V.ready[p.id]).length,non=V.players.filter(p=>p.on).length;
+  const blocks=V.reveal.map(r=>{
+    const own=r.id===V.me;
+    return `<section class="panel"><div class="row between"><h3>${esc(nameOf(r.id))}${own?' (vos)':''} ${V.closer===r.id?'<span class="badge">cerró</span>':''}</h3><span class="num">+${V.pts[r.id]}</span></div>
+    ${r.phr.map((f,j)=>`<div class="phrase ${f.bad?'bad':''}"><div class="chips">${f.cards.map(c=>chip(c,'','xs')).join('')}</div>
+      ${own?`<span class="muted small">${f.votes?f.votes+' impugnan':''}</span>`:`<button class="btn sm ${f.mine?'warn':'ghost'}" data-act="vote" data-key="${r.id}:${j}">${f.mine?'Impugnada':'Impugnar'}</button>`}</div>`).join('')||'<p class="muted small">Sin frases.</p>'}
+    ${r.unused.length?`<div><p class="lbl">Sin usar ${V.settings.penalty?'(−1 c/u, tope −3)':'(no puntúan)'}</p><div class="row" style="gap:5px;margin-top:6px">${r.unused.map(c=>chip(c,'dim','xs')).join('')}</div></div>`:''}</section>`}).join('');
+  const iReady=!!V.ready[V.me];
+  return `${asBar()}<div><p class="muted small">Ronda ${V.round} terminada</p><h1>Revelen sus frases</h1><p class="muted">Léanlas en voz alta. Impugná las que no se entienden: si la mayoría de los rivales la impugna, no puntúa.</p></div>${blocks}
+    ${V.host?`<div class="field"><label for="note">Notas del test (combinaciones difíciles, palabras que faltaron)</label><textarea id="note" data-note>${esc(V.note||'')}</textarea></div>`:''}
+    <button class="btn primary big" data-act="ready" ${iReady?'disabled':''}>${iReady?'Esperando a los demás ('+nready+'/'+non+')':'Listo, seguir'}</button>
+    ${V.host&&NET.mode!=='test'?`<button class="btn ghost" data-act="readyall">Seguir sin esperar a todos</button>`:''}
+    ${NET.mode==='test'?`<button class="btn" data-act="readyall">Todos listos</button>`:''}`;
+}
+function viewEnd(){
+  const order=[...V.players].sort((a,b)=>b.score-a.score),top=order.filter(o=>o.score===order[0].score);
+  return `${asBar()}<div><p class="muted small">Partida terminada en ${V.round} rondas</p><h1>${top.length>1?'Empate: '+top.map(t=>esc(t.name)).join(' y '):'Ganó '+esc(top[0].name)}</h1></div>
+    <section class="panel"><div class="score">${order.map(o=>`<div class="r"><span>${esc(o.name)}</span><span class="num">${o.score}</span></div>`).join('')}</div></section>
+    ${V.host?`<button class="btn primary big" data-act="again">Jugar otra vez</button>`:'<p class="muted">El anfitrión puede empezar otra partida.</p>'}
+    <button class="btn" data-act="tab" data-tab="log">Ver registro de testeo</button>
+    <button class="btn ghost" data-act="leave">${UI.arm==='leave'?'Tocá otra vez para salir':'Salir de la sala'}</button>`;
+}
+
+function viewPlayTab(){
+  if(!NET.mode)return viewHome();
+  if(!V)return `<div><h1>${GAME}</h1><p class="muted">${esc(NET.state||'Conectando…')}</p></div><button class="btn ghost" data-act="leave">Cancelar</button>`;
+  const body=V.phase==='lobby'?viewLobby():V.phase==='play'?viewPlay():V.phase==='reveal'?viewReveal():viewEnd();
+  return body;
+}
+
+/* ---------- Registro ---------- */
+function viewLog(){
+  const lg=ls.get('gcp_log',[]);
+  if(!lg.length)return `<div><h1>Registro</h1><p class="muted">Cada ronda confirmada queda anotada en el dispositivo del anfitrión: duración, turnos, frases, tarjetas usadas y sobrantes. Todavía no hay rondas en este dispositivo.</p></div>`;
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  const per=f=>avg(lg.flatMap(f));
+  const cnt=arr=>{const m={};arr.forEach(t=>m[t]=(m[t]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8)};
+  const list=a=>a.map(([t,n])=>`<span class="badge">${esc(t)} ×${n}</span>`).join(' ');
+  const rows=[...lg].reverse().map(e=>`<div class="deckrow" style="flex-direction:column;align-items:stretch;gap:4px">
+    <div class="row between"><b>Ronda ${e.round} · ${e.players} jug.</b><span class="muted small">${new Date(e.ts).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div>
+    <span class="small">${fmtT(e.secs)} · ${e.turns} turnos · ${e.closedBy?'cerró '+esc(e.closedBy):'sin cierre'} · puntos ${e.pts.join(' / ')} · frases ${e.phrases.join(' / ')}${e.invalid.some(x=>x)?' · impugnadas '+e.invalid.join(' / '):''}</span>
+    <span class="muted small">mano ${e.hand} · cuadrícula ${e.grid} · cierre ${e.close} · ${e.specials?'con':'sin'} especiales · ${e.adverbs?'con':'sin'} adverbios</span>
+    ${e.bon?`<span class="muted small">mazo ${e.deck||'normal'} · rescate ${e.rescue?'sí':'no'} · bono ${e.bonusOn?'sí':'no'} (${e.bon.join('/')}) · penal. ${e.penOn?'sí':'no'} (${e.pen.join('/')}) · descartes ${e.disc.join('/')} · rescatadas ${e.resc.join('/')}</span>`:''}${e.note?`<span class="small">“${esc(e.note)}”</span>`:''}</div>`).join('');
+  return `<div><h1>Registro</h1><p class="muted">${lg.length} rondas anotadas en este dispositivo.</p></div>
+    <div class="stat"><div><b>${fmtT(avg(lg.map(e=>e.secs)))}</b><span class="muted small">duración media</span></div>
+      <div><b>${avg(lg.map(e=>e.turns)).toFixed(1)}</b><span class="muted small">turnos por ronda</span></div>
+      <div><b>${per(e=>e.phrases).toFixed(1)}</b><span class="muted small">frases por jugador</span></div>
+      <div><b>${per(e=>e.used).toFixed(1)}</b><span class="muted small">tarjetas usadas por jugador</span></div></div>
+    <section class="panel"><h2>Más elegidas de la cuadrícula</h2><div class="row" style="gap:6px">${list(cnt(lg.flatMap(e=>e.taken)))}</div>
+      <h2>Más sobrantes en mano</h2><div class="row" style="gap:6px">${list(cnt(lg.flatMap(e=>e.unused)))}</div></section>
+    <section class="panel"><h2>Rondas</h2>${rows}</section>
+    <button class="btn" data-act="copylog">Copiar registro como tabla</button>
+    <button class="btn ghost" data-act="clearlog">${UI.arm==='clearlog'?'Tocá otra vez para borrar todo':'Borrar registro'}</button>`;
+}
+function logCsv(){
+  const lg=ls.get('gcp_log',[]);
+  const H=['fecha','ronda','jugadores','mano','cuadricula','cierre_min','especiales','adverbios','segundos','turnos','cerro','frases','tarjetas_usadas','puntos','impugnadas','sobrantes','mazo','rescate','bono_on','bono_pts','penal_on','penal_pts','descarte_max','descarte_costo','descartes','descartadas','rescatadas','notas'];
+  const q=v=>String(v).replace(/\t|\n/g,' ');
+  return [H.join('\t'),...lg.map(e=>[new Date(e.ts).toISOString(),e.round,e.players,e.hand,e.grid,e.close,e.specials?1:0,e.adverbs?1:0,Math.round(e.secs),e.turns,e.closedBy||'',e.phrases.join('/'),e.used.join('/'),e.pts.join('/'),e.invalid.join('/'),e.unused.join(', '),e.deck||'normal',e.rescue?1:0,e.bonusOn?1:0,(e.bon||[]).join('/'),e.penOn?1:0,(e.pen||[]).join('/'),e.discard||0,e.dcost||0,(e.disc||[]).join('/'),(e.discarded||[]).join(', '),(e.resc||[]).join('/'),e.note].map(q).join('\t'))].join('\n');
+}
+
+/* ============================================================
+   EVENTOS
+   ============================================================ */
+function confirmTap(k){
+  if(UI.arm===k){UI.arm=null;return true}
+  UI.arm=k;clearTimeout(UI.armT);UI.armT=setTimeout(()=>{UI.arm=null;render()},3000);render();return false;
+}
+let lastSig='';
+function render(){
+  const y=window.scrollY;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===UI.tab));
+  const net=NET.state&&UI.tab==='play'?`<div class="net">${esc(NET.state)}</div>`:'';
+  $('#app').innerHTML=net+(UI.tab==='play'?viewPlayTab():viewLog());
+  const b=$('#bar');const show=UI.tab==='play'&&V&&V.phase==='play'&&V.cur===V.me;
+  b.innerHTML=show?barHtml():'';b.hidden=!show;document.body.classList.toggle('hasbar',show);
+  const sig=(V?V.phase+':'+V.cur+':'+V.round:'home')+UI.tab;
+  window.scrollTo(0,sig===lastSig?y:0);lastSig=sig;
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,d=el.dataset;
+  switch(a){
+    case 'theme':THEME=THEME==='dark'?'light':'dark';ls.set('gcp_theme',THEME);applyTheme();break;
+    case 'home':try{parent.postMessage('tkga-home','*')}catch(x){}break;
+    case 'tab':UI.tab=d.tab;UI.arm=null;render();break;
+    case 'create':{const n=($('#pname').value||'').trim();if(!n){toast('Escribí tu nombre');break}UI.msg='';startHost(n,false);break}
+    case 'join':{const n=($('#pname').value||'').trim(),c=($('#jcode').value||'').trim().toUpperCase();
+      if(!n){toast('Escribí tu nombre');break}if(c.length!==4){toast('El código tiene 4 letras');break}ls.set('gcp_name',n);UI.msg='';startClient(c,n);break}
+    case 'resumehost':{const sh=ls.get('gcp_host',null);if(sh){G=sh;G.players.forEach(p=>{p.on=(p.id===0)});UI.msg='';startHost(G.players[0].name,true)}break}
+    case 'resumeclient':{const sc=ls.get('gcp_client',null);if(sc){UI.msg='';startClient(sc.code,sc.name)}break}
+    case 'tn':{const n=$('#pname');if(n)ls.set('gcp_name',n.value)}UI.tn=Math.min(5,Math.max(2,(UI.tn||2)+(+d.d)));render();break;
+    case 'test':startTest(UI.tn||2);break;
+    case 'as':NET.asPid=+d.id;UI.sel=[];afterChange();break;
+    case 'leave':if(confirmTap('leave')){leave(true);UI.tab='play';render()}break;
+    case 'copycode':copyText(V.code,'Código de sala');break;
+    case 'cfg':doAct({a:'cfg',k:d.k,v:V.settings[d.k]+(+d.d)*(d.k==='target'?5:1)});break;
+    case 'tgt':doAct({a:'cfg',k:'target',v:+d.v});break;
+    case 'copies':doAct({a:'copies',k:d.k,d:+d.d});break;
+    case 'addcard':{const t=$('#addt').value,c=$('#addc').value;doAct({a:'addcard',t,c});break}
+    case 'resetdeck':if(confirmTap('resetdeck'))doAct({a:'resetdeck'});break;
+    case 'copydeck':copyText('Categoría\tTexto\tCopias\n'+fullDeck(V.settings).map(x=>[x.c,x.t,x.n].join('\t')).join('\n'),'Mazo (categoría, texto, copias)');break;
+    case 'start':doAct({a:'start'});break;
+    case 'pick':if(V.cur!==V.me){toast('Todavía no es tu turno');break}doAct({a:'pick',id:+d.id});break;
+    case 'sel':{if(V.cur!==V.me)break;const id=+d.id,i=UI.sel.indexOf(id);if(i>=0)UI.sel.splice(i,1);else UI.sel.push(id);render();break}
+    case 'clearsel':UI.sel=[];render();break;
+    case 'form':{const ids=UI.sel.slice(),wi=$('#wildt');if(wi&&!wi.value.trim()){toast('Escribí qué es el comodín');break}UI.sel=[];doAct({a:'form',ids,wild:wi?wi.value:''});break}
+    case 'discard':{const id=UI.sel[0];UI.sel=[];doAct({a:'discard',id});break}
+    case 'deckmode':doAct({a:'cfg',k:'deck',v:d.v});break
+    case 'dissolve':doAct({a:'dissolve',i:+d.i});break;
+    case 'sort':UI.sort=UI.sort==='cat'?'draw':'cat';render();break;
+    case 'end':UI.sel=[];doAct({a:'end'});break;
+    case 'close':if(confirmTap('close')){UI.sel=[];doAct({a:'close'})}break;
+    case 'vote':doAct({a:'vote',key:d.key});break;
+    case 'ready':doAct({a:'ready'});break;
+    case 'readyall':doAct({a:'readyall'});break;
+    case 'again':doAct({a:'again'});break;
+    case 'copylog':copyText(logCsv(),'Registro de testeo');break;
+    case 'clearlog':if(confirmTap('clearlog')){ls.del('gcp_log');render()}break;
+    case 'closemodal':$('#overlay').innerHTML='';break;
+  }
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.sw)doAct({a:'cfg',k:t.dataset.sw,v:t.checked})});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.note!==undefined){if(NET.mode==='client')NET.t.send({t:'act',a:{a:'note',v:t.value}});else{apply(NET.mode==='test'?NET.asPid:0,{a:'note',v:t.value});saveHost()}}});
+try{if(window.parent!==window)$('#homebtn').hidden=false}catch(e){}
+applyTheme();render();
+/* reanudar solo si el anfitrión o cliente tenía sala (el usuario elige en la portada) */
+</script>
+</body></html>
