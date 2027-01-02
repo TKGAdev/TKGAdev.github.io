@@ -1,0 +1,166 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasapalabra</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(circle at 50% 0,#17857a,#08332f 75%) fixed;color:#fff8e7;font:17px/1.35 "Helvetica Neue",Arial,sans-serif;padding:56px 14px 20px;text-align:center}
+main{max-width:420px;margin:auto}h1{font:900 42px/1 Impact,"Arial Black",sans-serif;margin:0 0 12px;text-shadow:3px 4px 0 #111;animation:in .45s cubic-bezier(.2,1.6,.4,1)}
+button,input{font:700 17px Arial,sans-serif;border:3px solid #111;border-radius:12px;padding:12px;width:100%;margin:5px 0}button{background:#ffcc33;color:#111;box-shadow:3px 4px 0 #111;cursor:pointer}button:active{translate:3px 4px;box-shadow:none}
+.f{display:flex;gap:9px}.si{background:#53d06e}.no{background:#ff6b5e}.alt{background:#fff8e7}
+#r{position:relative;width:min(86vw,340px);aspect-ratio:1;margin:8px auto}
+#r i{position:absolute;width:8.4%;aspect-ratio:1;border-radius:50%;background:#2b63c9;border:2px solid #111;display:grid;place-items:center;font:900 normal 12px Arial;translate:-50% -50%;animation:in .4s backwards}
+#r i.ok{background:#2e9e4f;animation:ok .6s}#r i.mal{background:#d33f34;animation:no .5s}#r i.now{background:#ffcc33;color:#111;animation:pulso .8s infinite alternate}#r i.otro{opacity:.4}
+#c{position:absolute;inset:24% 18%;display:flex;flex-direction:column;justify-content:center}#c b{font:900 54px/1 Impact,sans-serif}#c .poco{color:#ff8a7d;animation:pulso .5s infinite alternate}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 9px}summary{cursor:pointer;font-weight:700}.card{background:#fff8e7;color:#111;border:3px solid #111;border-radius:14px;padding:10px;box-shadow:4px 5px 0 #111;animation:in .35s}
+.conf{position:fixed;top:-20px;width:9px;height:15px;animation:cae 2.6s linear forwards}
+@keyframes in{from{scale:.3;opacity:0}}@keyframes ok{40%{scale:1.8;rotate:360deg}}@keyframes no{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}@keyframes pulso{to{scale:1.35}}@keyframes cae{to{translate:0 105vh;rotate:700deg}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<main></main><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script><script>
+const B={A:"árbol|Planta de tronco leñoso que se ramifica.;abeja|Insecto que fabrica miel.;ancla|Pieza pesada que sujeta un barco.",
+B:"ballena|Mamífero marino enorme.;brújula|Instrumento que señala el norte.;bombilla|Por ahí se toma el mate.",
+C:"caracol|Molusco que carga su casa.;cometa|Astro con una cola luminosa.;cuchara|Cubierto para la sopa.",
+D:"dado|Cubo con puntos para jugar.;dentista|Te arregla las muelas.;desierto|Región donde casi no llueve.",
+E:"elefante|Animal con trompa.;espejo|Te devuelve tu imagen.;estrella|Astro que brilla con luz propia.",
+F:"faro|Torre con luz que guía a los barcos.;fogata|Fuego al aire libre para juntarse.;flecha|Se dispara con un arco.",
+G:"guitarra|Instrumento de seis cuerdas.;girasol|Flor que sigue la luz.;globo|Se infla en los cumpleaños.",
+H:"helado|Postre frío que se sirve en cucurucho.;hormiga|Insecto que marcha en fila.;huracán|Ciclón tropical muy violento.",
+I:"isla|Tierra rodeada de agua.;imán|Atrae al hierro.;iglú|Casa hecha de bloques de hielo.",
+J:"jirafa|Animal de cuello larguísimo.;jabón|Con él te lavás las manos.;jardín|Terreno donde se cultivan flores.",
+K:"kiwi|Fruta peluda y verde por dentro.;koala|Marsupial que come eucalipto.;karate|Arte marcial japonés con cinturones.",
+L:"linterna|Luz portátil a pilas.;lupa|Lente que agranda lo que mirás.;luna|Satélite de la Tierra.",
+M:"mate|Infusión que se comparte en ronda.;martillo|Herramienta para clavar.;murciélago|Mamífero que vuela de noche.",
+N:"nube|Flota en el cielo y trae lluvia.;nido|Casa de los pájaros.;naranja|Cítrico que da nombre a un color.",
+Ñ:"ñandú|Ave corredora de la pampa.;ñoqui|Se come los 29.;muñeca|Une la mano con el brazo.",
+O:"oso|Animal grande que hiberna.;oreja|Parte externa del oído.;orquesta|Conjunto de músicos con director.",
+P:"pingüino|Ave que nada y no vuela.;paraguas|Te cubre de la lluvia.;pirámide|Monumento famoso de Egipto.",
+Q:"queso|Alimento hecho de leche cuajada.;quincho|Lugar techado para el asado.;química|Ciencia que estudia la materia y sus reacciones.",
+R:"reloj|Marca la hora.;rana|Anfibio que salta y croa.;remolacha|Hortaliza morada.",
+S:"sandía|Fruta grande, verde por fuera y roja por dentro.;semáforo|Tiene tres luces en la esquina.;sapo|Anfibio de piel rugosa.",
+T:"tortuga|Reptil lento con caparazón.;teléfono|Sirve para llamar.;tijera|Corta papel con dos hojas.",
+U:"uva|Fruta con la que se hace el vino.;uña|Crece en la punta de los dedos.;universo|Todo lo que existe.",
+V:"volcán|Montaña que lanza lava.;vaca|Animal que muge.;violín|Instrumento que se toca con arco.",
+W:"waterpolo|Deporte de equipo con pelota en una pileta.;wifi|Internet sin cables.;sándwich|Comida entre dos panes.",
+X:"taxi|Auto que cobra por llevarte.;boxeo|Deporte de piñas con guantes.;examen|Prueba para aprobar una materia.",
+Y:"yate|Barco de lujo.;yerba|Va adentro del mate.;yogur|Lácteo fermentado que se come con cuchara.",
+Z:"zapato|Calzado.;zorro|Animal astuto de cola peluda.;zanahoria|Hortaliza naranja."};
+const V={A:"Among Us|Juego de tripulantes con un impostor.;Angry Birds|Pájaros lanzados con gomera contra cerdos.;Assassin's Creed|Saga de asesinos contra templarios.;Aloy|Cazadora de Horizon.;Assassin's Creed|Saga de asesinos contra templarios.;Aloy|Cazadora de Horizon.",
+B:"Bowser|Villano que secuestra a la princesa Peach.;Bloodborne|Juego de FromSoftware en la ciudad de Yharnam.;Bayonetta|Bruja con pistolas en los tacos.;Banjo|Oso que viaja con Kazooie.;Bayonetta|Bruja con pistolas en los tacos.;Banjo|Oso que viaja con Kazooie.",
+C:"Crash|Marsupial naranja creado por Naughty Dog.;Counter-Strike|Shooter de terroristas contra antiterroristas.;Cuphead|Juego con estética de dibujos de los años 30.;Call of Duty|Saga bélica de Activision.;Cuphead|Juego con estética de dibujos de los años 30.;Call of Duty|Saga bélica de Activision.",
+D:"Doom|Shooter clásico contra demonios.;Diablo|Saga de Blizzard ambientada en Santuario.;Dark Souls|Saga famosa por las hogueras y su dificultad.;Donkey Kong|Gorila con corbata roja.;Dark Souls|Saga famosa por las hogueras y su dificultad.;Donkey Kong|Gorila con corbata roja.",
+E:"Elden Ring|Mundo abierto en las Tierras Intermedias.;Ezio|Asesino italiano de Assassin's Creed II.;Enderman|Ser alto y negro de Minecraft.;Eevee|Pokémon con muchas evoluciones.;Enderman|Ser alto y negro de Minecraft.;Eevee|Pokémon con muchas evoluciones.",
+F:"Fortnite|Battle royale donde se construye.;FIFA|Saga de fútbol de EA que pasó a llamarse EA Sports FC.;Fallout|Saga posnuclear con refugios.;Freddy|El oso animatrónico de Five Nights.;Fallout|Saga posnuclear con refugios.;Freddy|El oso animatrónico de Five Nights.",
+G:"God of War|Saga protagonizada por Kratos.;Geralt|Brujo protagonista de The Witcher.;GTA|Siglas de la saga de robar autos de Rockstar.;Goomba|Honguito enemigo de Mario.;GTA|Siglas de la saga de robar autos de Rockstar.;Goomba|Honguito enemigo de Mario.",
+H:"Halo|Saga del Jefe Maestro.;Hollow Knight|Juego de un bichito caballero en Hallownest.;Hades|Roguelike donde Zagreo escapa del inframundo.;Half-Life|Saga de Gordon Freeman.;Hades|Roguelike donde Zagreo escapa del inframundo.;Half-Life|Saga de Gordon Freeman.",
+I:"Inky|Fantasma celeste de Pac-Man.;Inside|Juego de Playdead posterior a Limbo.;Isaac|Niño que llora en un roguelike de sótanos.;Illidan|Cazador de demonios de Warcraft.;Isaac|Niño que llora en un roguelike de sótanos.;Illidan|Cazador de demonios de Warcraft.",
+J:"Joel|Acompaña a Ellie en The Last of Us.;Journey|Un viajero con túnica cruza el desierto hacia una montaña.;Jett|Agente de Valorant que lanza cuchillos.;Just Dance|Saga de baile de Ubisoft.;Jett|Agente de Valorant que lanza cuchillos.;Just Dance|Saga de baile de Ubisoft.",
+K:"Kirby|Bola rosa que aspira enemigos.;Kratos|El Fantasma de Esparta.;Kingdom Hearts|Cruce de Disney y Final Fantasy.;Ken|Compañero rubio de Ryu.;Kingdom Hearts|Cruce de Disney y Final Fantasy.;Ken|Compañero rubio de Ryu.",
+L:"Luigi|El hermano de Mario.;Link|Héroe de The Legend of Zelda.;League of Legends|MOBA de Riot.;Lara Croft|Arqueóloga de Tomb Raider.;League of Legends|MOBA de Riot.;Lara Croft|Arqueóloga de Tomb Raider.",
+M:"Minecraft|Mundo hecho de bloques.;Mario|Plomero de bigote y gorra roja.;Metroid|Saga de Samus Aran.;Mortal Kombat|Peleas con fatalities.;Metroid|Saga de Samus Aran.;Mortal Kombat|Peleas con fatalities.",
+N:"Nintendo|Empresa que creó la Switch.;Nathan Drake|Cazatesoros protagonista de una saga de PlayStation.;Need for Speed|Saga de carreras callejeras de EA.;Navi|Hada que te grita en Ocarina of Time.;Need for Speed|Saga de carreras callejeras de EA.;Navi|Hada que te grita en Ocarina of Time.",
+Ñ:"araña|Enemigo gigante que persigue al niño en Limbo.;montaña|Lo que escala Madeline en Celeste.;campaña|Modo historia de muchos shooters.;piraña|Planta de Mario que sale de los tubos.;campaña|Modo historia de muchos shooters.;piraña|Planta de Mario que sale de los tubos.",
+O:"Overwatch|Shooter de héroes de Blizzard.;Ocarina|Instrumento que Link toca en un clásico de Nintendo 64.;Octorok|Enemigo de Zelda que escupe piedras.;Outlast|Terror en un psiquiátrico con una cámara.;Octorok|Enemigo de Zelda que escupe piedras.;Outlast|Terror en un psiquiátrico con una cámara.",
+P:"Pac-Man|Come puntos y escapa de fantasmas.;Pikachu|Pokémon eléctrico amarillo.;Portal|Juego con una pistola de agujeros azul y naranja.;PlayStation|Consola de Sony.;Portal|Juego con una pistola de agujeros azul y naranja.;PlayStation|Consola de Sony.",
+Q:"Quake|Shooter de id Software que salió después de Doom.;Quiet|Francotiradora muda de Metal Gear Solid V.;Qiqi|Pequeña zombi de Genshin Impact.;Qbert|Bicho naranja que salta sobre cubos.;Qiqi|Pequeña zombi de Genshin Impact.;Qbert|Bicho naranja que salta sobre cubos.",
+R:"Resident Evil|Saga de zombis y la corporación Umbrella.;Roblox|Plataforma con juegos creados por usuarios.;Rayman|Héroe sin brazos ni piernas.;Red Dead Redemption|Vaqueros de Rockstar.;Rayman|Héroe sin brazos ni piernas.;Red Dead Redemption|Vaqueros de Rockstar.",
+S:"Sonic|Erizo azul de Sega.;Steve|Personaje clásico por defecto de Minecraft.;Sims|Juego de simular la vida de personas.;Skyrim|Provincia de los dragones en The Elder Scrolls.;Sims|Juego de simular la vida de personas.;Skyrim|Provincia de los dragones en The Elder Scrolls.",
+T:"Tetris|Hay que encajar piezas que caen.;Tekken|Saga de peleas de Bandai Namco.;Terraria|Aventura de bloques en dos dimensiones.;Tails|Zorro de dos colas.;Terraria|Aventura de bloques en dos dimensiones.;Tails|Zorro de dos colas.",
+U:"Uncharted|Saga de aventuras de Naughty Dog con mapas y tesoros.;Undertale|RPG donde podés perdonar a los monstruos.;Ubisoft|Empresa francesa creadora de Rayman.;Ultimate|Habilidad más poderosa en muchos shooters.;Ubisoft|Empresa francesa creadora de Rayman.;Ultimate|Habilidad más poderosa en muchos shooters.",
+V:"Valorant|Shooter táctico de Riot con agentes.;Vaas|Villano de Far Cry 3.;Vegetta|Youtuber español famoso por Minecraft.;Victoria Magistral|Lo que lográs al ganar en Fortnite.;Vegetta|Youtuber español famoso por Minecraft.;Victoria Magistral|Lo que lográs al ganar en Fortnite.",
+W:"Wario|Rival de Mario vestido de amarillo.;Warzone|Battle royale de Call of Duty.;Wii|Consola de Nintendo con control de movimiento.;Witcher|Saga de Geralt, en inglés.;Wii|Consola de Nintendo con control de movimiento.;Witcher|Saga de Geralt, en inglés.",
+X:"Xbox|Consola de Microsoft.;Max|Protagonista del primer Life is Strange.;Xenomorfo|Criatura de Alien: Isolation.;Xerath|Mago de energía de League of Legends.;Xenomorfo|Criatura de Alien: Isolation.;Xerath|Mago de energía de League of Legends.",
+Y:"Yoshi|Dinosaurio verde amigo de Mario.;Yakuza|Saga de Sega con Kazuma Kiryu.;Yasuo|Samurái del viento de League of Legends.;Yuna|Invocadora de Final Fantasy X.;Yasuo|Samurái del viento de League of Legends.;Yuna|Invocadora de Final Fantasy X.",
+Z:"Zelda|Princesa de Hyrule.;Zangief|Luchador ruso de Street Fighter.;Zelda Breath of the Wild|Aventura de Link en la Switch de 2017.;Zeus|Rey del Olimpo al que Kratos enfrenta.;Zelda Breath of the Wild|Aventura de Link en la Switch de 2017.;Zeus|Rey del Olimpo al que Kratos enfrenta."};
+const P={A:"Avatar|Película de James Cameron en el planeta Pandora.;Aladdín|El de la lámpara maravillosa.;Alien|El octavo pasajero.;Arcane|Serie sobre Vi y Jinx.;Alien|El octavo pasajero.;Arcane|Serie sobre Vi y Jinx.",
+B:"Breaking Bad|Un profesor de química se vuelve narco.;Batman|El héroe de Ciudad Gótica.;Barbie|Muñeca que Margot Robbie llevó al cine.;Bob Esponja|Vive en una piña debajo del mar.;Barbie|Muñeca que Margot Robbie llevó al cine.;Bob Esponja|Vive en una piña debajo del mar.",
+C:"Coco|Miguel viaja a la Tierra de los Muertos.;Chernobyl|Miniserie sobre un desastre nuclear.;Cars|Película de Rayo McQueen.;Casablanca|Clásico con Humphrey Bogart.;Cars|Película de Rayo McQueen.;Casablanca|Clásico con Humphrey Bogart.",
+D:"Dumbo|Elefante que vuela con sus orejas.;Dexter|Forense que de noche es asesino serial.;Dune|Especia, desierto y gusanos gigantes.;Dark|Serie alemana de viajes en el tiempo.;Dune|Especia, desierto y gusanos gigantes.;Dark|Serie alemana de viajes en el tiempo.",
+E:"Encanto|Todos los Madrigal tienen un don, menos Mirabel.;Euphoria|Serie de HBO protagonizada por Zendaya.;El Padrino|La familia Corleone.;E.T.|El extraterrestre que quiere llamar a casa.;El Padrino|La familia Corleone.;E.T.|El extraterrestre que quiere llamar a casa.",
+F:"Friends|Seis amigos en Nueva York y el café Central Perk.;Frozen|Elsa congela su reino.;Futurama|Serie con Fry, Leela y Bender.;Forrest Gump|La vida es como una caja de bombones.;Futurama|Serie con Fry, Leela y Bender.;Forrest Gump|La vida es como una caja de bombones.",
+G:"Gladiador|Russell Crowe pelea en el Coliseo.;Gandalf|Mago de barba de El señor de los anillos.;Goku|Saiyajin protagonista de Dragon Ball.;Grease|Musical con Travolta y Olivia Newton-John.;Goku|Saiyajin protagonista de Dragon Ball.;Grease|Musical con Travolta y Olivia Newton-John.",
+H:"Hulk|Héroe verde que se transforma con la furia.;Hannibal|Doctor Lecter, el caníbal refinado.;Harry Potter|El niño que sobrevivió.;Homero|Padre de Bart Simpson.;Harry Potter|El niño que sobrevivió.;Homero|Padre de Bart Simpson.",
+I:"Interestelar|Nolan, un agujero de gusano y el espacio.;It|Película del payaso Pennywise.;Intensa-Mente|Las emociones de Riley.;Indiana Jones|Arqueólogo con látigo y sombrero.;Intensa-Mente|Las emociones de Riley.;Indiana Jones|Arqueólogo con látigo y sombrero.",
+J:"Joker|El payaso enemigo de Batman.;Jumanji|Un juego de mesa que suelta una selva.;Jurassic Park|Parque con dinosaurios clonados.;James Bond|El agente 007.;Jurassic Park|Parque con dinosaurios clonados.;James Bond|El agente 007.",
+K:"King Kong|Gorila gigante que trepa el Empire State.;Kill Bill|Uma Thurman busca venganza con una katana.;Kung Fu Panda|Po, el Guerrero Dragón.;Kenobi|Maestro Jedi Obi-Wan.;Kung Fu Panda|Po, el Guerrero Dragón.;Kenobi|Maestro Jedi Obi-Wan.",
+L:"Lost|Sobrevivientes de un avión en una isla misteriosa.;Loki|El hermano de Thor.;La casa de papel|Atracadores con máscara de Dalí.;Luca|Monstruo marino de Pixar en Italia.;La casa de papel|Atracadores con máscara de Dalí.;Luca|Monstruo marino de Pixar en Italia.",
+M:"Matrix|Neo toma la pastilla roja.;Merlina|La hija de los Locos Addams, con serie propia.;Moana|Navega el océano junto a Maui.;Mufasa|Padre de Simba.;Moana|Navega el océano junto a Maui.;Mufasa|Padre de Simba.",
+N:"Narcos|Serie sobre Pablo Escobar.;Nemo|Pececito payaso perdido.;Naruto|Ninja de Konoha.;Nueve reinas|Estafa argentina con Darín.;Naruto|Ninja de Konoha.;Nueve reinas|Estafa argentina con Darín.",
+Ñ:"niñera|El oficio de Mary Poppins.;señor|El ___ de los anillos.;cariñositos|Ositos de colores con dibujos en la panza.;La niñera|Sitcom con Fran Fine.;cariñositos|Ositos de colores con dibujos en la panza.;Ñoño|El hijo del señor Barriga en El Chavo.",
+O:"Olaf|Muñeco de nieve de Frozen.;Oppenheimer|Película de Nolan sobre la bomba atómica.;Okupas|Serie argentina de Bruno Stagnaro.;One Piece|Piratas con sombrero de paja.;Okupas|Serie argentina de Bruno Stagnaro.;One Piece|Piratas con sombrero de paja.",
+P:"Pinocho|Le crece la nariz cuando miente.;Peaky Blinders|Pandilla de Birmingham de Tommy Shelby.;Pulp Fiction|Película de Tarantino con Vincent Vega.;Pocahontas|La chica de los colores del viento.;Pulp Fiction|Película de Tarantino con Vincent Vega.;Pocahontas|La chica de los colores del viento.",
+Q:"Queen|La banda de Bohemian Rhapsody.;Quasimodo|El jorobado de Notre Dame.;Quico|El cachetón amigo del Chavo.;Quijote|Caballero de la Mancha llevado al cine.;Quico|El cachetón amigo del Chavo.;Quijote|Caballero de la Mancha llevado al cine.",
+R:"Rocky|Boxeador de Filadelfia.;Ratatouille|Una rata que cocina en París.;Relatos salvajes|Seis historias de Szifron.;Rick|Abuelo científico que viaja con Morty.;Relatos salvajes|Seis historias de Szifron.;Rick|Abuelo científico que viaja con Morty.",
+S:"Shrek|Ogro verde que vive en un pantano.;Stranger Things|Chicos de Hawkins y el Upside Down.;Scooby-Doo|Perro miedoso que resuelve misterios.;Succession|Herederos peleando por un imperio de medios.;Scooby-Doo|Perro miedoso que resuelve misterios.;Succession|Herederos peleando por un imperio de medios.",
+T:"Titanic|Jack y Rose en un barco.;Toy Story|Los juguetes Woody y Buzz.;The Office|Oficina de Dunder Mifflin.;Thanos|Chasquea los dedos con el guantelete.;The Office|Oficina de Dunder Mifflin.;Thanos|Chasquea los dedos con el guantelete.",
+U:"Up|Una casa que vuela con globos.;Úrsula|Bruja del mar de La Sirenita.;Umbrella Academy|Hermanos adoptivos con poderes.;Urkel|Vecino nerd de Cosas de casa.;Umbrella Academy|Hermanos adoptivos con poderes.;Urkel|Vecino nerd de Cosas de casa.",
+V:"Vikingos|Serie sobre Ragnar Lothbrok.;Venom|Simbionte negro enemigo de Spider-Man.;Vecna|Villano de la cuarta temporada de Stranger Things.;Volver al futuro|Marty McFly y un DeLorean.;Vecna|Villano de la cuarta temporada de Stranger Things.;Volver al futuro|Marty McFly y un DeLorean.",
+W:"WALL-E|Robot que compacta basura.;Wolverine|Mutante con garras.;Wednesday|Título en inglés de Merlina.;Woody|Vaquero de Toy Story.;Wednesday|Título en inglés de Merlina.;Woody|Vaquero de Toy Story.",
+X:"X-Men|Los mutantes del profesor Xavier.;Expediente X|Serie de Mulder y Scully.;Xena|La princesa guerrera.;Xavier|Profesor telépata de los X-Men.;Xena|La princesa guerrera.;Xavier|Profesor telépata de los X-Men.",
+Y:"Yoda|Pequeño maestro verde de Star Wars.;You|Serie del librero obsesivo Joe Goldberg.;Yellowstone|Serie de Kevin Costner con un rancho.;Yzma|Villana de Las locuras del emperador.;Yellowstone|Serie de Kevin Costner con un rancho.;Yzma|Villana de Las locuras del emperador.",
+Z:"Zootopia|La coneja policía Judy Hopps.;Zorro|Justiciero enmascarado que marca una Z.;Zoolander|Modelo interpretado por Ben Stiller.;Zuko|Príncipe del fuego de Avatar, la leyenda de Aang.;Zoolander|Modelo interpretado por Ben Stiller.;Zuko|Príncipe del fuego de Avatar, la leyenda de Aang."};
+const CAT={gral:'Clásico',juegos:'Videojuegos',pelis:'Pelis y series',mix:'Todo mezclado'},TIEMPOS=[90,150,240],usadas=new Set();
+const pool=(c,l)=>(c==='juegos'?[V]:c==='pelis'?[P]:c==='mix'?[B,V,P]:[B]).flatMap(b=>b[l].split(';'));
+/* evita repetir palabras entre partidas mientras queden suficientes */
+const elegir=(c,l)=>{let a=pool(c,l),n=a.filter(x=>!usadas.has(x));const r=mix(n.length<2?a:n).slice(0,2);r.forEach(x=>usadas.add(x));return r};
+let ac;function sonar(f){try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
+const L=Object.keys(B),M=document.querySelector('main'),$=s=>M.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+let peer,host,conn,yo,nombre='',G,clock,vista='',antes=[];
+function aviso(t){clearInterval(clock);vista='';M.innerHTML=`<h1>${t}</h1><button>Volver</button>`;$('button').onclick=()=>location.reload()}
+function inicio(){M.innerHTML='<h1>Pasapalabra</h1><input id="n" maxlength="12" placeholder="Tu nombre" aria-label="Tu nombre"><button id="crear">Crear sala</button><input id="cod" maxlength="4" placeholder="Código de sala" aria-label="Código de sala"><button class="alt" id="unir">Unirme</button><button class="alt" id="prueba">Probar solo</button>';
+ $('#prueba').onclick=()=>{yo='h';host={conns:{}};G={code:'PRUEBA',prueba:true,cat:'mix',seg:150,fase:'lobby',modo:'coop',j:[{id:'h',n:'Jugador 1',eq:0},{id:'b',n:'Jugador 2',eq:0}]};enviar()};
+ const listo=()=>{nombre=$('#n').value.trim()||'Anónimo';if(!window.Peer){aviso('Sin conexión');return false}return true};
+ $('#crear').onclick=()=>{if(listo())crear()};$('#unir').onclick=()=>{const c=$('#cod').value.trim().toUpperCase();if(c&&listo())unirse(c)}}
+/* ---------- anfitrión: guarda el estado y lo reparte ---------- */
+function crear(){const code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.random()*23|0]).join('');
+ aviso('Creando sala…');peer=new Peer('pasa-'+code,{debug:0});host={conns:{}};
+ peer.on('error',()=>aviso('No se pudo crear la sala'));
+ peer.on('open',()=>{yo='h';G={code,cat:'gral',seg:150,fase:'lobby',modo:'versus',j:[{id:'h',n:nombre,eq:0}]};enviar()});
+ peer.on('connection',c=>{c.on('data',d=>{if(d.tipo==='entrar'){if(G.fase!=='lobby'||G.j.length>=6)return c.send({lleno:1});host.conns[c.peer]=c;const a=G.j.filter(p=>p.eq===0).length;G.j.push({id:c.peer,n:String(d.n).slice(0,12),eq:a>G.j.length-a?1:0});enviar()}else accion(c.peer,d)});
+  c.on('close',()=>{if(!host.conns[c.peer])return;delete host.conns[c.peer];G.j=G.j.filter(p=>p.id!==c.peer);if(G.fase!=='lobby'){clearInterval(clock);G.fase='lobby'}enviar()})})}
+function unirse(code){aviso('Conectando…');peer=new Peer({debug:0});peer.on('error',()=>aviso('No encontré esa sala'));
+ peer.on('open',()=>{yo=peer.id;conn=peer.connect('pasa-'+code,{reliable:true});conn.on('open',()=>conn.send({tipo:'entrar',n:nombre}));
+  conn.on('data',d=>d.lleno?aviso('La sala está llena o jugando'):pintar(d));conn.on('close',()=>aviso('Se cerró la sala'))})}
+const mandar=d=>host?accion('h',d):conn.send(d);
+const equipos=()=>G.modo==='coop'?[G.j]:[0,1].map(e=>G.j.filter(p=>p.eq===e));
+function turnoDe(){const E=G.e[G.t],m=equipos()[G.t],quien=E.r.indexOf('');const tramo=Math.floor(quien*m.length/L.length);return{m,tramo,resp:m[tramo],lee:m[(tramo+1)%m.length]}}
+const parte=(k,n)=>Math.floor(k*n/L.length);
+function accion(id,d){
+ if(d.tipo==='equipo'&&G.fase==='lobby'){const p=G.j.find(p=>p.id===id);p.eq=1-p.eq}
+ else if(d.tipo==='modo'&&id==='h')G.modo=d.m;
+ else if(d.tipo==='cat'&&id==='h'&&G.fase==='lobby'&&CAT[d.c])G.cat=d.c;
+ else if(d.tipo==='seg'&&id==='h'&&G.fase==='lobby'&&TIEMPOS.includes(d.s))G.seg=d.s;
+ else if(d.tipo==='empezar'&&id==='h'){if(equipos().some(m=>m.length<2||m.length>3))return;const q={};L.forEach(l=>q[l]=elegir(G.cat,l));
+  G.e=equipos().map((m,e)=>({q:L.map(l=>q[l][e].split('|')),r:L.map(()=>''),s:G.seg,i:0}));G.t=0;G.fase='pausa';clearInterval(clock);
+  clock=setInterval(()=>{if(G.fase!=='juego')return;const E=G.e[G.t];if(--E.s<=0){E.s=0;E.r=E.r.map(x=>x||'otro');cambiar(true)}enviar()},1000)}
+ else if(G.fase==='pausa'&&(G.prueba||id===turnoDe().lee.id)&&d.tipo==='listo')G.fase='juego';
+ else if(G.fase==='juego'&&(G.prueba||id===turnoDe().lee.id)&&['ok','mal','paso'].includes(d.tipo)){const E=G.e[G.t],antesT=turnoDe().tramo;if(d.tipo!=='paso')E.r[E.i]=d.tipo;
+  avanzar(E,d.tipo==='paso'?antesT:null);
+  if(G.modo==='versus'&&d.tipo!=='ok')cambiar();else if(!E.r.includes(''))cambiar();else if(turnoDe().tramo!==antesT)G.fase='pausa'}
+ else if(d.tipo==='otra'&&id==='h'){clearInterval(clock);G.fase='lobby'}
+ enviar()}
+/* cada jugador recorre solo su parte del rosco hasta completarla */
+function avanzar(E){if(!E.r.includes(''))return;const n=equipos()[G.t].length,t=parte(E.r.indexOf(''),n);let i=E.i;do i=(i+1)%L.length;while(E.r[i]||parte(i,n)!==t);E.i=i}
+function cambiar(){const vivos=G.e.map((E,k)=>E.r.includes('')?k:-1).filter(k=>k>=0);if(!vivos.length){G.fase='fin';clearInterval(clock);return}const o=vivos.find(k=>k!==G.t);G.t=o??vivos[0];G.fase='pausa'}
+function enviar(){const armar=id=>{const s={prueba:G.prueba,code:G.code,fase:G.fase,modo:G.modo,cat:G.cat,seg:G.seg,j:G.j};if(G.fase==='lobby')return s;
+  s.res=G.e.map(E=>({ok:E.r.filter(x=>x==='ok').length,mal:E.r.filter(x=>x==='mal').length}));s.t=G.t;if(G.fase==='fin'){s.rev=G.e.map(E=>L.map((l,k)=>[l,E.q[k][0],E.r[k]]).filter(x=>x[2]!=='ok'));return s}
+  const E=G.e[G.t],u=turnoDe();Object.assign(s,{r:E.r,i:E.i,s:E.s,n:u.m.length,tramo:u.tramo,lee:u.lee,resp:u.resp});if((G.prueba||id===u.lee.id)&&G.fase==='juego')s.q=E.q[E.i];return s};
+ for(const id in host.conns)host.conns[id].send(armar(id));pintar(armar('h'))}
+/* ---------- pantallas ---------- */
+const nom=(s,e)=>s.modo==='coop'?'El equipo':'Equipo '+(e?'Rojo':'Azul');
+function pintar(s){
+ if(s.fase==='lobby'){vista='';const eq=s.modo==='coop'?[s.j]:[0,1].map(e=>s.j.filter(p=>p.eq===e)),va=eq.every(m=>m.length>1&&m.length<4);
+  M.innerHTML=`<h1>Sala ${s.code}</h1>${yo==='h'?`<div class="f"><button class="${s.modo==='versus'?'':'alt'}" data-m="versus">Versus</button><button class="${s.modo==='coop'?'':'alt'}" data-m="coop">Cooperativo</button></div>`:`<p>${s.modo==='coop'?'Cooperativo':'Versus'}</p>`}`
+  +(yo==='h'?`<div class="g">${Object.entries(CAT).map(([k,n])=>`<button class="${s.cat===k?'':'alt'}" data-c="${k}">${n}</button>`).join('')}</div><div class="f">${TIEMPOS.map(t=>`<button class="${s.seg===t?'':'alt'}" data-s="${t}">${t} s</button>`).join('')}</div>`:`<p>${CAT[s.cat]}, ${s.seg} segundos</p>`)
+  +eq.map((m,e)=>`<div class="card">${s.modo==='coop'?'Equipo':nom(s,e)}: <b>${m.map(p=>esc(p.n)).join(', ')||'vacío'}</b></div><br>`).join('')+(s.modo==='versus'?'<button class="alt" id="eq">Cambiar de equipo</button>':'')+(yo==='h'?`<button id="go" ${va?'':'disabled style="opacity:.5"'}>Empezar</button>`:'')+'<p>De 2 o 3 jugadores por equipo.</p>';
+  M.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>mandar({tipo:'cat',c:b.dataset.c}));M.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>mandar({tipo:'seg',s:+b.dataset.s}));
+  M.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>mandar({tipo:'modo',m:b.dataset.m}));if($('#eq'))$('#eq').onclick=()=>mandar({tipo:'equipo'});if($('#go'))$('#go').onclick=()=>mandar({tipo:'empezar'});return}
+ if(s.fase==='fin'){if(vista==='fin')return;vista='fin';const[a,b]=s.res,d=b?a.ok-b.ok||b.mal-a.mal:0;
+  M.innerHTML=`<h1>${!b?a.ok+' de '+L.length:d?'Ganó el '+nom(s,d>0?0:1):'Empate'}</h1>`+s.res.map((x,e)=>`<div class="card">${nom(s,e)}: ${x.ok} bien, ${x.mal} mal</div><br>`).join('')+(yo==='h'?'<button>Jugar otra</button>':'')+s.rev.map((r,e)=>r.length?`<details class="card"><summary>Repasar fallos: ${nom(s,e)}</summary>${r.map(([l,p,x])=>`<p><b>${l}</b>: ${esc(p)} (${x==='mal'?'fallada':'sin responder'})</p>`).join('')}</details><br>`:'').join('');
+  if($('button'))$('button').onclick=()=>s.prueba?inicio():mandar({tipo:'otra'});for(let k=0;k<60;k++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:hsl(${k*47},85%,60%);animation-delay:${Math.random()}s`;document.body.append(c);setTimeout(()=>c.remove(),3800)}return}
+ const v=[s.fase,s.t,s.tramo,s.i,s.r.join()].join();
+ if(v!==vista){const nuevo=!vista||vista.split(',')[1]!=s.t;if(!nuevo){if(s.r.some((x,k)=>x==='ok'&&antes[k]!==x))sonar(880);else if(s.r.some((x,k)=>x==='mal'&&antes[k]!==x))sonar(180)}vista=v;if(nuevo)antes=s.r;const soyLee=s.prueba||yo===s.lee.id,soyResp=yo===s.resp.id;
+  M.innerHTML=`<b>${nom(s,s.t)}</b><div id="r">${L.map((l,k)=>{const a=k/L.length*6.283,c=k===s.i&&s.fase==='juego'?'now':s.r[k]||(parte(k,s.n)!==s.tramo?'otro':'');return`<i class="${c}" style="left:${50+45*Math.sin(a)}%;top:${50-45*Math.cos(a)}%;${nuevo?'animation-delay:'+k*25+'ms':c===''||c==='otro'||antes[k]===s.r[k]&&c!=='now'?'animation:none':''}">${l}</i>`}).join('')}<div id="c"><b>${L[s.i]}</b><span></span></div></div>`
+  +(s.fase==='pausa'?`<div class="card">Responde <b>${esc(s.resp.n)}</b>, lee <b>${esc(s.lee.n)}</b></div>`+(soyLee?'<button data-a="listo">Arrancar reloj</button>':'')
+   :soyLee&&s.q?`<div class="card">${s.q[0].toLowerCase().startsWith(L[s.i].toLowerCase())||s.q[0].normalize('NFD')[0].toUpperCase()===L[s.i]?'Empieza':'Contiene'} con ${L[s.i]}: ${s.q[1]}<br>Respuesta: <b>${s.q[0]}</b></div><div class="f"><button class="si" data-a="ok">Bien</button><button class="no" data-a="mal">Mal</button></div><button data-a="paso">Pasapalabra</button>`
+   :`<div class="card">${soyResp?'Te toca. Escuchá a '+esc(s.lee.n)+' y contestá en voz alta.':esc(s.resp.n)+' está respondiendo.'}</div>`);
+  antes=s.r;M.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{b.disabled=true;mandar({tipo:b.dataset.a})})}
+ const t=$('#c span');t.textContent=s.s+' s';t.className=s.s<=20?'poco':''}
+inicio();
+</script>
